@@ -1,0 +1,23 @@
+{
+  "source": "Mailpit API http://localhost:8025/api/v1/messages",
+  "messages": [
+    {
+      "received": "2026-12-16T08:53:45.792Z",
+      "from": "live-pipeline@kloudkart.example",
+      "to": [
+        "data-on-call@kloudkart.example"
+      ],
+      "subject": "[Kloud Kart live] FIRING: shopper numbers more than 30 s behind",
+      "body": "Live shopper numbers: FIRING\r\n\r\nOldest file still waiting: events_000211_20261216T085305.csv (40.1 s since it landed; the bar is 30 s).\r\nFiles waiting: 14.\r\nLast batch committed at: 2026-12-16 08:53:05.708981+00:00.\r\nStale since: 2026-12-16 08:53:45.739042+00:00.\r\n\r\nFirst response (runbook.md, 'The freshness alert fired'):\r\n  1. Is the streaming job running?  docker compose exec spark pgrep -f stream_events.py\r\n  2. If not, start it (runbook step 'Start the job'); it resumes where it stopped.\r\n  3. If it is running, open the Spark UI (port 4040) and check the latest batch.\r\nThe numbers already on the scoreboard stay correct; they are only behind.\r\n"
+    },
+    {
+      "received": "2026-12-16T08:54:56.098Z",
+      "from": "live-pipeline@kloudkart.example",
+      "to": [
+        "data-on-call@kloudkart.example"
+      ],
+      "subject": "[Kloud Kart live] CLEARED: shopper numbers are fresh again",
+      "body": "Live shopper numbers: CLEARED\r\n\r\nOldest file still waiting: None (0.0 s since it landed; the bar is 30 s).\r\nFiles waiting: 0.\r\nLast batch committed at: 2026-12-16 08:54:55.967626+00:00.\r\nStale since: 2026-12-16 08:53:45.739042+00:00.\r\n\r\nFirst response (runbook.md, 'The freshness alert fired'):\r\n  1. Is the streaming job running?  docker compose exec spark pgrep -f stream_events.py\r\n  2. If not, start it (runbook step 'Start the job'); it resumes where it stopped.\r\n  3. If it is running, open the Spark UI (port 4040) and check the latest batch.\r\nThe numbers already on the scoreboard stay correct; they are only behind.\r\n"
+    }
+  ]
+}
