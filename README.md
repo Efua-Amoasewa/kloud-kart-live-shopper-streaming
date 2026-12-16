@@ -100,6 +100,7 @@ The decisions behind it are in `decisions/`:
 | `jobs/parse_events.py` | Turns a landed file into numbered, classified lines (built-in Spark functions only) |
 | `jobs/postgres_sink.py` | Commits one micro-batch in one transaction |
 | `jobs/runlog.py` | The run log every job writes, with the machine it ran on |
+| `jobs/job_control.py` | Helpers shared by several jobs: is the streaming job running, the schema files, which landed files count |
 | `jobs/reconcile_feed.py` | Proves every landed line is in exactly one place and the scoreboard equals a recount |
 | `jobs/profile_feed.py` | Measures what is in the raw files: how every finding was detected |
 | `jobs/summarize_outcomes.py` | Counts what the pipeline did with every line, for the findings |
@@ -124,12 +125,13 @@ The decisions behind it are in `decisions/`:
 | `evidence/run_logs/` | Every job's run log: stages, counts, errors, and the machine it ran on |
 | `evidence/official_run/` | The official 20-minute run: feed log, Drill 1 rehearsal, freshness, re-upload, flash sale |
 | `evidence/drill2_rehearsal/` | The Drill 2 rehearsal: timeline, rebuild, proof of the switch-over |
+| `evidence/regression_run/` | The run after the independent review's fixes: same counts as the official run, and the 15-minute reminder shown |
 | `evidence/diagnosis/` | Feed profiles, pipeline outcome counts, product-category evidence |
 | `evidence/reconciliation/` | Every reconciliation result |
 | `evidence/load_test/` | Both load tests, with CPU and memory samples |
 | `evidence/probe/` | The outside freshness probe's results |
 | `evidence/simple_poller/` | Spark against the plain-Python rules, line by line |
-| `evidence/replay/`, `evidence/feed/`, `evidence/alerts/` | The morning's first runs, the first re-upload rehearsal, and every alert email |
+| `evidence/replay/`, `evidence/feed/`, `evidence/alerts/` | The morning's first runs, the first re-upload rehearsal, and the alert emails exported from the inbox (every alert sent is also in the monitors' run logs) |
 
 ## Environment
 

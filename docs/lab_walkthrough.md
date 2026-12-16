@@ -4,6 +4,9 @@ For presenting the work. Each step says which files hold it, how to run
 it, and the question a reviewer is likely to ask, with the answer and where
 the proof is. Run every command from the repository folder.
 
+Every time and rate below was measured on one laptop (Intel i7-10510U),
+with the streaming job pinned to 2 CPUs and 4 GB.
+
 ## Step 1: Set up without writing a password down
 
 **Files:**
@@ -96,11 +99,11 @@ same files. The Drill 1 rehearsal re-ran batch 96: its 153 lines inserted
 **Likely question:** *How do you know nothing was lost or doubled?*
 The reconciliation counts the files itself, in plain Python, and checks
 every file line by line. It also checks both scoreboards against a fresh
-recount of the events. It passed after:
-
-- every run;
-- the overload (1,916,736 lines);
-- both drills.
+recount of the events. It passed after every completed run, after the
+overload (1,916,736 lines) and after both drills. Two early checks
+(`084806Z`, `091942Z`) were taken while files were still waiting, before the
+job had caught up, and failed `every_landed_file_ingested`, as they
+should.
 
 ## Step 8: Late data
 
@@ -130,7 +133,7 @@ Yes, on every run with the job up:
 | Flash sale | 3.68 s | 5.91 s | 15.55 s (Spark's warm-up) |
 
 An outside probe watching the folder and the database agreed within half a
-second, and to 0.02 s on the flash sale.
+second, and on the flash sale to 0.02 s at the median and p95.
 
 ## Step 10: The freshness alert
 
@@ -155,7 +158,7 @@ No, not at this volume. On the same 2 CPUs:
 | | Held up to | Broke at | Memory |
 |---|---|---|---|
 | Spark job | 2,560 events/s | 5,120 | about 1.4 GB |
-| Plain-Python poller | 5,120 events/s | 10,240 | about 30 MB |
+| Plain-Python poller | 5,120 events/s | 10,240 | under 50 MB |
 
 Today's feed is 26 a second. The two designs gave identical results on all
 1,916,736 lines. Spark earns its place past about 5,000 a second on a

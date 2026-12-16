@@ -17,7 +17,7 @@ instructor's live drill), or **Not attempted**.
 | Measured rate of the normal feed in events per second | Met | 26.35 events/s (`data_findings.md` Summary; profile `volume`) |
 | Load test: rate asked, rate achieved, landed-to-queryable per step, past tripling and a flash sale, until it breaks | Met | `latency_report.md`; `evidence/load_test/`; broke at 5,120 events/s |
 | ADR "Is Spark justified at this volume?" from the numbers, the simpler design given a fair hearing, the volume where the answer flips, a verdict | Met | ADR-004: the simpler design built and measured |
-| Freshness alert shown firing and clearing, delivered where a person sees it; who acts and what they do first; not firing every minute | Met | `jobs/freshness_monitor.py`; `evidence/alerts/`; `runbook.md` |
+| Freshness alert shown firing and clearing, delivered where a person sees it; who acts and what they do first; not firing every minute | Met | `jobs/freshness_monitor.py`; `evidence/alerts/`; the 15-minute reminder in `evidence/regression_run/`; settings defended in `runbook.md` |
 | `runbook.md` for a teammate on call, both drills, when a checkpoint is safe to delete | Met | `runbook.md` |
 | `postmortem.md`, blameless, one drill | Rehearsed | `postmortem.md` (Drill 1 rehearsal); update after the live drill |
 | One-page memo to Nana: her hopes, yes/no on re-upload risk, right size, what could not be verified | Met | `client_memo.md` |
@@ -68,7 +68,7 @@ instructor's live drill), or **Not attempted**.
 | Timings without the environment | Every run log records OS, CPU model, container CPU and memory limits, Python |
 | No lock file | `environment.lock.txt`, referenced in the README |
 | Unverified versions, numbers and dates | Versions read from the containers; every figure traced to an evidence file |
-| Same fact stated differently | Checked by search before submission |
+| Same fact stated differently | Checked by search, and by an independent review of every document against its evidence |
 | README naming files that don't exist | Every path checked |
 | Deliverables missing | All present (the post-mortem is rehearsed and will be updated after the live drill) |
 | Right answer, no real use (the one-item cart lesson) | The conversion watch answers Nana's own example; the memo answers "right size" with numbers |
