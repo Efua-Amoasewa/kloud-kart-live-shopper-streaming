@@ -70,13 +70,22 @@ ON CONFLICT (source_file, source_line) DO NOTHING;
 """
 
 # The first time an event_id is seen wins: earliest landing, then file
-# order, then line order. The scoreboard grows by exactly the rows that
+# order, then line order. A re-send (data_findings F-03) is never stored,
+# even when the old id it carries was first seen on a quarantined line and
+# so is not among the stored events: it copies another row of its own file
+# under an id already used. The scoreboard grows by exactly the rows that
 # INSERT returned, in the same statement.
 INSERT_EVENTS_AND_SCORE = """
 WITH first_sighting AS (
     SELECT stage_events.*,
            row_number() OVER (PARTITION BY event_id
-                              ORDER BY landed_at, source_file, source_line) AS sighting
+                              ORDER BY landed_at, source_file, source_line) AS sighting,
+           EXISTS (SELECT 1 FROM stage_events AS same_file
+                   WHERE same_file.source_file = stage_events.source_file
+                     AND same_file.content_fingerprint = stage_events.content_fingerprint
+                     AND same_file.event_id <> stage_events.event_id)
+           AND EXISTS (SELECT 1 FROM live.quarantine AS seen
+                       WHERE seen.event_id = stage_events.event_id) AS resent_under_quarantined_id
     FROM stage_events
 ),
 inserted AS (
@@ -90,7 +99,7 @@ inserted AS (
            ab_variant, is_late, repairs, source_file, source_line, landed_at,
            clock_timestamp(), row_fingerprint
     FROM first_sighting
-    WHERE sighting = 1
+    WHERE sighting = 1 AND NOT resent_under_quarantined_id
     ON CONFLICT DO NOTHING
     RETURNING category, event_type, event_time, is_late
 ),
@@ -118,10 +127,10 @@ SELECT (SELECT count(*) FROM inserted) AS events_inserted,
        (SELECT count(*) FROM scored)   AS scoreboard_rows_touched;
 """
 
-# Every candidate line that did not become the stored copy of its event is a
-# duplicate. Fingerprints tell a harmless repeat or re-send from an id
-# collision. A whole file is always in one batch, so "another row of the same
-# file" is always visible in stage_events.
+# Every candidate line that did not become a stored event at its own
+# (file, line) is a duplicate. Fingerprints tell a harmless repeat or re-send
+# from an id collision. A whole file is always in one batch, so "another row
+# of the same file" is always visible in stage_events.
 INSERT_DUPLICATES = """
 INSERT INTO live.duplicate_events (source_file, source_line, event_id, duplicate_kind,
                                    landed_at, committed_at, row_fingerprint)
@@ -136,9 +145,10 @@ SELECT stage_events.source_file, stage_events.source_line, stage_events.event_id
             ELSE 'different_content' END,
        stage_events.landed_at, clock_timestamp(), stage_events.row_fingerprint
 FROM stage_events
-JOIN live.shopper_events AS stored ON stored.event_id = stage_events.event_id
-WHERE (stored.source_file, stored.source_line)
-      IS DISTINCT FROM (stage_events.source_file, stage_events.source_line)
+LEFT JOIN live.shopper_events AS stored ON stored.event_id = stage_events.event_id
+WHERE NOT EXISTS (SELECT 1 FROM live.shopper_events AS here
+                  WHERE here.source_file = stage_events.source_file
+                    AND here.source_line = stage_events.source_line)
 ON CONFLICT (source_file, source_line) DO NOTHING;
 """
 

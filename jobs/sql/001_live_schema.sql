@@ -77,6 +77,9 @@ CREATE TABLE IF NOT EXISTS live.quarantine (
     committed_at      timestamptz   NOT NULL,
     PRIMARY KEY (source_file, source_line)
 );
+-- A re-send may carry an id first seen on a quarantined line (postgres_sink.py).
+CREATE INDEX IF NOT EXISTS quarantine_event_id_idx
+    ON live.quarantine (event_id);
 
 -- One row per landed file: what it held and when it became queryable.
 -- landed_at is the file's modification time (it is renamed into place

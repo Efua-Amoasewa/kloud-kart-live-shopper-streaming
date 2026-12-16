@@ -13,7 +13,8 @@ and line by line:
   4. no event_id is stored twice;
   5. the scoreboard equals a fresh count of shopper_events, for every
      category, minute and event type;
-  6. every duplicate points at an event that is stored.
+  6. every duplicate points at a stored event, or at a quarantined line with
+     the same id.
 
 It exits with code 1 if any check fails, and writes its result to
 evidence/reconciliation/. Run inside the Spark container:
@@ -76,11 +77,15 @@ WHERE (fresh.views, fresh.cart_adds, fresh.purchases, fresh.late_events)
       IS DISTINCT FROM (board.views, board.cart_adds, board.purchases, board.late_events);
 """
 
-DUPLICATES_WITHOUT_STORED_EVENT = """
+# A duplicate must point at an event that is stored, or at a quarantined
+# line carrying the same id (a re-send of an id whose original was malformed).
+DUPLICATES_WITHOUT_KNOWN_EVENT = """
 SELECT count(*)
 FROM live.duplicate_events AS duplicate
-LEFT JOIN live.shopper_events AS stored ON stored.event_id = duplicate.event_id
-WHERE stored.event_id IS NULL;
+WHERE NOT EXISTS (SELECT 1 FROM live.shopper_events AS stored
+                  WHERE stored.event_id = duplicate.event_id)
+  AND NOT EXISTS (SELECT 1 FROM live.quarantine AS seen
+                  WHERE seen.event_id = duplicate.event_id);
 """
 
 # Different events sharing one id: never counted, always reported.
@@ -172,7 +177,7 @@ def run(quiet: bool) -> int:
                 per_file = cursor.fetchall()
                 (stored_twice,) = query_one(cursor, EVENT_IDS_STORED_TWICE)
                 (scoreboard_differences,) = query_one(cursor, SCOREBOARD_DIFFERENCES)
-                (orphan_duplicates,) = query_one(cursor, DUPLICATES_WITHOUT_STORED_EVENT)
+                (orphan_duplicates,) = query_one(cursor, DUPLICATES_WITHOUT_KNOWN_EVENT)
                 (id_collisions,) = query_one(cursor, ID_COLLISIONS)
                 cursor.execute(TOTALS)
                 totals = dict(zip([column.name for column in cursor.description],
@@ -188,7 +193,7 @@ def run(quiet: bool) -> int:
             "every_line_in_exactly_one_place": files["files_with_unaccounted_lines_count"] == 0,
             "no_event_id_stored_twice": stored_twice == 0,
             "scoreboard_equals_fresh_count": scoreboard_differences == 0,
-            "every_duplicate_points_at_a_stored_event": orphan_duplicates == 0,
+            "every_duplicate_points_at_a_known_event": orphan_duplicates == 0,
         }
         result = {"run_id": log.run_id, "checked_at": now, "checks": checks,
                   "all_passed": all(checks.values()), "files": files, "totals": totals,
