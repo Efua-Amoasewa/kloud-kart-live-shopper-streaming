@@ -1,0 +1,77 @@
+"""
+reset_test_state.py -- start a test from nothing: empty tables, no
+checkpoint, empty landing folder.
+
+For tests and lab runs only, never for real data: it deletes every stored
+event, the scoreboard, the checkpoint and the landed files. It refuses to run
+while the streaming job is running, and only runs with --yes-delete-everything.
+
+Why tests need it: the simulator is seeded by the cohort name, so every run
+of a cohort re-sends the same event ids. On a database that has already seen
+them, a new run is (correctly) all duplicates (data_findings F-11).
+
+Tables are emptied with TRUNCATE, not dropped, so their definitions, keys
+and views stay exactly as jobs/sql/ created them.
+
+    docker compose exec spark python3 /opt/kloudkart/jobs/reset_test_state.py --yes-delete-everything
+"""
+
+import argparse
+import glob
+import os
+import shutil
+import subprocess
+import sys
+
+import postgres_sink
+import runlog
+import settings
+
+LIVE_TABLES = [
+    "live.shopper_events", "live.duplicate_events", "live.quarantine",
+    "live.ingested_files", "live.stream_batches", "live.scoreboard_minute",
+]
+
+
+def streaming_job_running() -> bool:
+    finished = subprocess.run(["pgrep", "-f", "stream_events.py"], capture_output=True, text=True)
+    return finished.returncode == 0
+
+
+def run(quiet: bool) -> None:
+    log = runlog.RunLog("reset_test_state", settings.RUN_LOG_DIR, quiet=quiet)
+    if streaming_job_running():
+        log.write("run_finished", status="refused", reason="the streaming job is running; stop it first")
+        sys.exit(1)
+    with log.stage("truncate_tables", tables=LIVE_TABLES):
+        connection = postgres_sink.connect()
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT count(*) FROM live.shopper_events;")
+            (events_before,) = cursor.fetchone()
+            cursor.execute(f"TRUNCATE {', '.join(LIVE_TABLES)};")
+        connection.commit()
+        connection.close()
+    with log.stage("delete_checkpoint", path=settings.STREAM_CHECKPOINT):
+        shutil.rmtree(settings.STREAM_CHECKPOINT, ignore_errors=True)
+    with log.stage("empty_landing_folder", path=settings.LANDING_DIR):
+        landed = glob.glob(os.path.join(settings.LANDING_DIR, "*.csv"))
+        hidden_partials = glob.glob(os.path.join(settings.LANDING_DIR, ".*.partial"))
+        for path in landed + hidden_partials:
+            os.remove(path)
+    log.write("run_finished", status="reset", events_deleted=events_before,
+              files_deleted=len(landed) + len(hidden_partials))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Reset the live tables, checkpoint and landing folder.")
+    parser.add_argument("--yes-delete-everything", action="store_true",
+                        help="required: confirms you mean to delete all test data")
+    parser.add_argument("--quiet", action="store_true", help="write the run log only")
+    arguments = parser.parse_args()
+    if not arguments.yes_delete_everything:
+        parser.error("refusing to reset without --yes-delete-everything")
+    run(arguments.quiet)
+
+
+if __name__ == "__main__":
+    main()
