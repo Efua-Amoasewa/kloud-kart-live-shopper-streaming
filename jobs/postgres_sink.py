@@ -31,6 +31,7 @@ STAGE_EVENT_COLUMNS = [
     "product_issue", "category", "event_type", "quantity", "unit_price_ghs",
     "price_issue", "device", "city", "ab_variant", "is_late", "repairs",
     "source_file", "source_line", "landed_at", "row_fingerprint",
+    "content_fingerprint",
 ]
 STAGE_QUARANTINE_COLUMNS = ["source_file", "source_line", "reason", "event_id",
                             "raw_line", "landed_at"]
@@ -44,7 +45,7 @@ CREATE TEMP TABLE stage_events (
     quantity integer, unit_price_ghs numeric(12, 2), price_issue text,
     device text, city text, ab_variant text, is_late boolean, repairs text,
     source_file text, source_line integer, landed_at timestamptz,
-    row_fingerprint text
+    row_fingerprint text, content_fingerprint text
 ) ON COMMIT DROP;
 CREATE TEMP TABLE stage_quarantine (
     source_file text, source_line integer, reason text, event_id text,
@@ -118,13 +119,21 @@ SELECT (SELECT count(*) FROM inserted) AS events_inserted,
 """
 
 # Every candidate line that did not become the stored copy of its event is a
-# duplicate. Comparing fingerprints tells a harmless repeat from a re-used id.
+# duplicate. Fingerprints tell a harmless repeat or re-send from an id
+# collision. A whole file is always in one batch, so "another row of the same
+# file" is always visible in stage_events.
 INSERT_DUPLICATES = """
 INSERT INTO live.duplicate_events (source_file, source_line, event_id, duplicate_kind,
                                    landed_at, committed_at, row_fingerprint)
 SELECT stage_events.source_file, stage_events.source_line, stage_events.event_id,
        CASE WHEN stage_events.row_fingerprint = stored.row_fingerprint
-            THEN 'identical_content' ELSE 'different_content' END,
+                THEN 'identical_content'
+            WHEN EXISTS (SELECT 1 FROM stage_events AS same_file
+                         WHERE same_file.source_file = stage_events.source_file
+                           AND same_file.content_fingerprint = stage_events.content_fingerprint
+                           AND same_file.event_id <> stage_events.event_id)
+                THEN 'copy_of_another_row'
+            ELSE 'different_content' END,
        stage_events.landed_at, clock_timestamp(), stage_events.row_fingerprint
 FROM stage_events
 JOIN live.shopper_events AS stored ON stored.event_id = stage_events.event_id
@@ -208,6 +217,9 @@ def write_batch(connection: psycopg.Connection, query_id: str, batch_id: int,
             copy_rows(cursor, "stage_events", STAGE_EVENT_COLUMNS, event_rows)
             copy_rows(cursor, "stage_quarantine", STAGE_QUARANTINE_COLUMNS, quarantine_rows)
             copy_rows(cursor, "stage_files", STAGE_FILE_COLUMNS, file_rows)
+            # The re-send check looks rows up by file and content; index it so
+            # a 35,000-row backlog batch stays fast.
+            cursor.execute("CREATE INDEX ON stage_events (source_file, content_fingerprint);")
             cursor.execute(INSERT_QUARANTINE)
             quarantined = cursor.rowcount
             cursor.execute(INSERT_EVENTS_AND_SCORE)

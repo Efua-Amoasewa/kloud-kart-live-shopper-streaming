@@ -83,6 +83,11 @@ LEFT JOIN live.shopper_events AS stored ON stored.event_id = duplicate.event_id
 WHERE stored.event_id IS NULL;
 """
 
+# Different events sharing one id: never counted, always reported.
+ID_COLLISIONS = """
+SELECT count(*) FROM live.duplicate_events WHERE duplicate_kind = 'different_content';
+"""
+
 TOTALS = """
 SELECT (SELECT count(*) FROM live.shopper_events)   AS events,
        (SELECT count(*) FROM live.duplicate_events) AS duplicates,
@@ -168,6 +173,7 @@ def run(quiet: bool) -> int:
                 (stored_twice,) = query_one(cursor, EVENT_IDS_STORED_TWICE)
                 (scoreboard_differences,) = query_one(cursor, SCOREBOARD_DIFFERENCES)
                 (orphan_duplicates,) = query_one(cursor, DUPLICATES_WITHOUT_STORED_EVENT)
+                (id_collisions,) = query_one(cursor, ID_COLLISIONS)
                 cursor.execute(TOTALS)
                 totals = dict(zip([column.name for column in cursor.description],
                                   cursor.fetchone()))
@@ -188,13 +194,15 @@ def run(quiet: bool) -> int:
                   "all_passed": all(checks.values()), "files": files, "totals": totals,
                   "scoreboard_cells_that_differ": scoreboard_differences,
                   "event_ids_stored_twice": stored_twice,
+                  "id_collisions_not_counted": id_collisions,
                   "purchases_per_day_utc": purchases_per_day}
         os.makedirs(RECONCILIATION_DIR, exist_ok=True)
         result_path = os.path.join(RECONCILIATION_DIR, f"{log.run_id}-reconciliation.json")
         with open(result_path, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=2, default=str)
         log.write("run_finished", status="passed" if result["all_passed"] else "failed",
-                  checks=checks, totals=totals, files_landed=files["files_landed"],
+                  checks=checks, totals=totals, id_collisions_not_counted=id_collisions,
+                  files_landed=files["files_landed"],
                   data_lines_landed=files["data_lines_landed"],
                   files_in_flight=files["files_in_flight"], result_file=result_path)
         return 0 if result["all_passed"] else 1

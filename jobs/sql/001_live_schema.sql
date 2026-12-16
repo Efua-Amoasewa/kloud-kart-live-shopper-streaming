@@ -44,13 +44,19 @@ CREATE INDEX IF NOT EXISTS shopper_events_event_time_idx
 CREATE INDEX IF NOT EXISTS shopper_events_landed_at_idx
     ON live.shopper_events (landed_at);
 
--- A line whose event_id was already stored: a repeat inside a file, a
--- re-sent event, or a whole re-uploaded file. Kept, never counted.
+-- A line whose event_id was already stored. Kept, never counted. Its kind:
+--   identical_content    the same event again (a repeat, a re-uploaded file);
+--   copy_of_another_row  an old id on a copy of another row of the same file:
+--                        the storefront's re-send pattern, nothing is lost;
+--   different_content    a different event under an id already used: an id
+--                        collision. Not counted (it has no id of its own) and
+--                        reported by jobs/reconcile_feed.py, because in a
+--                        single feed it should never happen (data_findings F-03).
 CREATE TABLE IF NOT EXISTS live.duplicate_events (
     source_file       text          NOT NULL,
     source_line       integer       NOT NULL,
     event_id          text          NOT NULL,
-    duplicate_kind    text          NOT NULL CHECK (duplicate_kind IN ('identical_content', 'different_content')),
+    duplicate_kind    text          NOT NULL CHECK (duplicate_kind IN ('identical_content', 'copy_of_another_row', 'different_content')),
     landed_at         timestamptz   NOT NULL,
     committed_at      timestamptz   NOT NULL,
     row_fingerprint   text          NOT NULL,

@@ -191,6 +191,9 @@ def classify_lines(lines: DataFrame, catalogue: dict) -> DataFrame:
 
     feed_fields = [F.coalesce(F.col(name), F.lit("")) for name in settings.FEED_COLUMNS]
     fingerprint = F.sha2(F.concat_ws(UNIT_SEPARATOR, *feed_fields), FINGERPRINT_BITS)
+    # The same, without the event_id: equal for two rows that are copies of
+    # each other under different ids.
+    content_fingerprint = F.sha2(F.concat_ws(UNIT_SEPARATOR, *feed_fields[1:]), FINGERPRINT_BITS)
 
     return parsed.select(
         "source_file", "source_line", "landed_at", "raw_line",
@@ -213,4 +216,5 @@ def classify_lines(lines: DataFrame, catalogue: dict) -> DataFrame:
         blank_to_null("ab_variant").alias("ab_variant"),
         (seconds_late > settings.LATE_AFTER_SECONDS).alias("is_late"),
         F.nullif(repairs, F.lit("")).alias("repairs"),
-        fingerprint.alias("row_fingerprint"))
+        fingerprint.alias("row_fingerprint"),
+        content_fingerprint.alias("content_fingerprint"))
