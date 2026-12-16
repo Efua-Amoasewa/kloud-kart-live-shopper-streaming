@@ -1,0 +1,32 @@
+{
+  "source": "Mailpit API http://localhost:8025/api/v1/messages, messages received during the official run",
+  "messages": [
+    {
+      "received": "2026-12-16T10:38:12.697Z",
+      "from": "live-pipeline@kloudkart.example",
+      "to": [
+        "data-on-call@kloudkart.example"
+      ],
+      "subject": "[Kloud Kart live] FIRING: shopper numbers more than 30 s behind",
+      "body": "Live shopper numbers: FIRING\r\n\r\nOldest file still waiting: events_000161_20261216T103736.csv (35.7 s since it landed; the bar is 30 s).\r\nFiles waiting: 12.\r\nLast batch committed at: 2026-12-16 10:37:36.034400+00:00.\r\nStale since: 2026-12-16 10:38:12.609890+00:00.\r\n\r\nFirst response (runbook.md, 'The freshness alert fired'):\r\n  1. Is the streaming job running?  docker compose exec spark pgrep -f stream_events.py\r\n  2. If not, start it (runbook step 'Start the job'); it resumes where it stopped.\r\n  3. If it is running, open the Spark UI (port 4040) and check the latest batch.\r\nThe numbers already on the scoreboard stay correct; they are only behind.\r\n"
+    },
+    {
+      "received": "2026-12-16T10:39:43.257Z",
+      "from": "live-pipeline@kloudkart.example",
+      "to": [
+        "data-on-call@kloudkart.example"
+      ],
+      "subject": "[Kloud Kart live] CLEARED: shopper numbers are fresh again",
+      "body": "Live shopper numbers: CLEARED\r\n\r\nOldest file still waiting: events_000202_20261216T103940.csv (3.0 s since it landed; the bar is 30 s).\r\nFiles waiting: 2.\r\nLast batch committed at: 2026-12-16 10:39:41.488785+00:00.\r\nStale since: 2026-12-16 10:38:12.609890+00:00.\r\n\r\nFirst response (runbook.md, 'The freshness alert fired'):\r\n  1. Is the streaming job running?  docker compose exec spark pgrep -f stream_events.py\r\n  2. If not, start it (runbook step 'Start the job'); it resumes where it stopped.\r\n  3. If it is running, open the Spark UI (port 4040) and check the latest batch.\r\nThe numbers already on the scoreboard stay correct; they are only behind.\r\n"
+    },
+    {
+      "received": "2026-12-16T10:52:13.278Z",
+      "from": "live-pipeline@kloudkart.example",
+      "to": [
+        "promotions-team@kloudkart.example"
+      ],
+      "subject": "[Kloud Kart promotions] DROP: Phones and Accessories carts are not turning into purchases",
+      "body": "Phones and Accessories, last 15 minutes:\r\n  1284 cart adds, 145 purchases\r\n  = 11.3 purchases per 100 cart adds\r\nPrevious 120 minutes: 23.6 per 100 cart adds.\r\n\r\nWhat it can mean: the discount is not enough, the price shown at checkout\r\ndiffers from the promotion, or checkout itself is failing. Check checkout\r\nfirst (a failure there looks exactly like this), then the offer.\r\n\r\nLive figures: live.scoreboard_last_two_hours, filtered on this category.\r\n"
+    }
+  ]
+}

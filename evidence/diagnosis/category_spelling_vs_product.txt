@@ -1,0 +1,5 @@
+Raw lines of the official normal run (399 files) with a catalogue product and all 12 fields.
+Category as written vs the product catalogue (jobs/sql/003_product_catalogue.sql):
+normal spelling | agrees with product | 31083
+odd spelling | agrees with product | 45
+odd spelling | names another category | 111

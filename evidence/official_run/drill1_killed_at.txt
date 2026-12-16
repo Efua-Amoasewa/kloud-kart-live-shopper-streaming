@@ -1,0 +1,3 @@
+killed at 2026-12-16T10:37:41.538Z
+last log line before kill: {"at": "2026-12-16T10:37:40.128+00:00", "run_id": "20261216T102914Z", "job": "stream_events", "entry": "batch_started", "batch_id": 96, "query_id": "72bf2f95-1399-45e4-8cb2-2c99f69852e7"}
+restarted at 2026-12-16T10:38:48.968Z

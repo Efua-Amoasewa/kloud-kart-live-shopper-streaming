@@ -1,0 +1,9 @@
+category,views,cart_adds,purchases,late_events
+Appliances,6041,942,216,235
+Fashion,5938,904,198,240
+Groceries,6106,955,187,266
+Phones and Accessories,7886,1824,272,281
+(4 rows)
+events
+31469
+(1 row)

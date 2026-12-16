@@ -1,0 +1,5 @@
+scenario,files,median_s,p95_s,worst_s,over_30_s
+all files of the official normal run,399,3.92,38.27,94.35,23
+files outside the drill outage,366,3.63,5.96,9.74,0
+files that landed during the drill outage,33,50.02,91.66,94.35,23
+(3 rows)

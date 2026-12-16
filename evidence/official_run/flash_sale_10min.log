@@ -1,0 +1,8 @@
+ Container kk_feed Creating 
+ Container kk_feed Created 
+cohort   : cohort_1
+landing  : /opt/kloudkart/landing
+duration : 10 min, a batch every 3s  [FLASH SALE]
+Ctrl-C to stop.
+
+  events_000002_20261216T105531.csv  (206 rows)

@@ -1,0 +1,28 @@
+product_id,catalogue_category,rows_with_normal_spelling,rows_whose_text_named_another_category,rows_with_odd_spelling_same_category
+9001,Phones and Accessories,1194,4,4
+9002,Phones and Accessories,1209,4,4
+9003,Phones and Accessories,1102,0,2
+9004,Phones and Accessories,1161,3,4
+9005,Phones and Accessories,1125,0,8
+9006,Phones and Accessories,1149,3,2
+9007,Phones and Accessories,1248,4,5
+9008,Phones and Accessories,1078,0,2
+9009,Appliances,1221,6,0
+9010,Appliances,1238,6,0
+9011,Appliances,1188,10,0
+9012,Appliances,1129,5,0
+9013,Appliances,1188,3,0
+9014,Appliances,1151,3,0
+9015,Fashion,1065,9,0
+9016,Fashion,1128,9,1
+9017,Fashion,1201,2,1
+9018,Fashion,1172,5,1
+9019,Fashion,1171,3,3
+9020,Fashion,1212,2,1
+9021,Groceries,1253,4,1
+9022,Groceries,1177,5,3
+9023,Groceries,1242,8,1
+9024,Groceries,1168,2,0
+9025,Groceries,1132,5,0
+9026,Groceries,1201,2,0
+(26 rows)

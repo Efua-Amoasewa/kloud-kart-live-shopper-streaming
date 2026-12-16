@@ -9,7 +9,8 @@
 --
 -- Derived from the feed itself: in the rows with a normally spelt category,
 -- every product id 9001-9026 appears under exactly one category, over a
--- thousand times each (evidence/diagnosis/product_categories.csv).
+-- thousand times each (evidence/diagnosis/product_categories.csv,
+-- evidence/diagnosis/category_spelling_vs_product.txt).
 -- When Kloud Kart's own product list is available it replaces this table.
 
 CREATE TABLE IF NOT EXISTS live.product_catalogue (

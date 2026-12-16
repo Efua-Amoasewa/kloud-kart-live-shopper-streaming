@@ -1,0 +1,20 @@
+commits
+metadata
+offsets
+sources
+--- offsets/96
+v1
+{"batchWatermarkMs":0,"batchTimestampMs":1797417460037,"conf":{"spark.sql.streaming.stateStore.providerClass":"org.apache.spark.sql.execution.streaming.state.HDFSBackedStateStoreProvider","spark.sql.streaming.stateStore.rocksdb.formatVersion":"5","spark.sql.streaming.stateStore.encodingFormat":"unsaferow","spark.sql.streaming.statefulOperator.useStrictDistribution":"true","spark.sql.streaming.flatMapGroupsWithState.stateFormatVersion":"2","spark.sql.streaming.multipleWatermarkPolicy":"min","spark.sql.streaming.aggregation.stateFormatVersion":"2","spark.sql.shuffle.partitions":"2","spark.sql.streaming.join.stateFormatVersion":"2","spark.sql.streaming.stateStore.compression.codec":"lz4","spark.sql.optimizer.pruneFiltersCanPruneStreamingSubplan":"false"}}
+{"logOffset":96}
+--- sources/0/96 (files Spark assigned to batch 96)
+v1
+{"path":"file:///opt/kloudkart/landing/events_000161_20261216T103736.csv","timestamp":1797417456874,"batchId":96}
+{"path":"file:///opt/kloudkart/landing/events_000162_20261216T103739.csv","timestamp":1797417459876,"batchId":96}
+--- commits/96 (written only once the batch finished)
+v1
+{"nextBatchWatermarkMs":0}             file_name             | batch_id | data_lines |         committed_at          
+-----------------------------------+----------+------------+-------------------------------
+ events_000162_20261216T103739.csv |       96 |         81 | 2026-12-16 10:39:11.221262+00
+ events_000161_20261216T103736.csv |       96 |         72 | 2026-12-16 10:39:11.221313+00
+(2 rows)
+
