@@ -206,3 +206,5 @@ Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
 26/12/16 09:48:35 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5480 milliseconds
 26/12/16 09:51:10 WARN FileStreamSource: Listed 23522 file(s) in 4484 ms
 26/12/16 09:51:11 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6337 milliseconds
+26/12/16 09:54:48 WARN DAGScheduler: Failed to cancel job group 28c134e6-9318-4e58-914a-2c01fffab935. Cannot find active jobs for it.
+26/12/16 09:54:49 WARN DAGScheduler: Failed to cancel job group 28c134e6-9318-4e58-914a-2c01fffab935. Cannot find active jobs for it.
