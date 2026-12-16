@@ -1,0 +1,208 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 08:48:17 INFO SparkContext: Running Spark version 4.1.3
+26/12/16 08:48:17 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 08:48:17 INFO SparkContext: Java version 17.0.19+10
+26/12/16 08:48:17 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/16 08:48:17 INFO ResourceUtils: ==============================================================
+26/12/16 08:48:17 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 08:48:17 INFO ResourceUtils: ==============================================================
+26/12/16 08:48:17 INFO SparkContext: Submitted application: kloudkart-live-shopper-events
+26/12/16 08:48:17 INFO SecurityManager: Changing view acls to: spark
+26/12/16 08:48:17 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 08:48:17 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 08:48:17 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 08:48:17 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 08:48:18 INFO Utils: Successfully started service 'sparkDriver' on port 39875.
+26/12/16 08:48:18 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 08:48:18 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 08:48:18 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 08:48:18 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 08:48:18 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 08:48:18 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-a74023b7-73e9-4964-af56-4cd576c98b92
+26/12/16 08:48:18 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 08:48:18 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 08:48:18 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 08:48:18 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 08:48:18 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 08:48:18 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 08:48:18 INFO SecurityManager: Changing view acls to: spark
+26/12/16 08:48:18 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 08:48:18 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 08:48:18 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 08:48:18 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 08:48:18 INFO Executor: Starting executor ID driver on host 8e731bf32577
+26/12/16 08:48:18 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 08:48:18 INFO Executor: Java version 17.0.19+10
+26/12/16 08:48:18 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 08:48:18 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@48abf940 for default.
+26/12/16 08:48:18 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 36793.
+26/12/16 08:48:18 INFO NettyBlockTransferService: Server created on 8e731bf32577:36793
+26/12/16 08:48:18 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 08:48:18 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 8e731bf32577, 36793, None)
+26/12/16 08:48:18 INFO BlockManagerMasterEndpoint: Registering block manager 8e731bf32577:36793 with 1048.8 MiB RAM, BlockManagerId(driver, 8e731bf32577, 36793, None)
+26/12/16 08:48:18 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 8e731bf32577, 36793, None)
+26/12/16 08:48:18 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 8e731bf32577, 36793, None)
+26/12/16 08:48:22 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/16 08:48:32 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7451 milliseconds
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 09:16:15 INFO SparkContext: Running Spark version 4.1.3
+26/12/16 09:16:15 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 09:16:15 INFO SparkContext: Java version 17.0.19+10
+26/12/16 09:16:15 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/16 09:16:15 INFO ResourceUtils: ==============================================================
+26/12/16 09:16:15 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 09:16:15 INFO ResourceUtils: ==============================================================
+26/12/16 09:16:15 INFO SparkContext: Submitted application: kloudkart-live-shopper-events
+26/12/16 09:16:15 INFO SecurityManager: Changing view acls to: spark
+26/12/16 09:16:15 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 09:16:15 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 09:16:15 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 09:16:15 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 09:16:15 INFO Utils: Successfully started service 'sparkDriver' on port 44111.
+26/12/16 09:16:15 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 09:16:15 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 09:16:15 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 09:16:15 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 09:16:15 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 09:16:15 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-9fc57d88-1375-4d4a-bf29-b07ac7bfd747
+26/12/16 09:16:15 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 09:16:16 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 09:16:16 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 09:16:16 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 09:16:16 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 09:16:16 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 09:16:16 INFO SecurityManager: Changing view acls to: spark
+26/12/16 09:16:16 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 09:16:16 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 09:16:16 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 09:16:16 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 09:16:16 INFO Executor: Starting executor ID driver on host 8e731bf32577
+26/12/16 09:16:16 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 09:16:16 INFO Executor: Java version 17.0.19+10
+26/12/16 09:16:16 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 09:16:16 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7592a47c for default.
+26/12/16 09:16:16 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41937.
+26/12/16 09:16:16 INFO NettyBlockTransferService: Server created on 8e731bf32577:41937
+26/12/16 09:16:16 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 09:16:16 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 8e731bf32577, 41937, None)
+26/12/16 09:16:16 INFO BlockManagerMasterEndpoint: Registering block manager 8e731bf32577:41937 with 1048.8 MiB RAM, BlockManagerId(driver, 8e731bf32577, 41937, None)
+26/12/16 09:16:16 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 8e731bf32577, 41937, None)
+26/12/16 09:16:16 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 8e731bf32577, 41937, None)
+26/12/16 09:16:20 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/16 09:16:38 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 17794 milliseconds
+26/12/16 09:16:45 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7472 milliseconds
+26/12/16 09:16:52 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6535 milliseconds
+26/12/16 09:17:01 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 9171 milliseconds
+26/12/16 09:18:30 WARN DAGScheduler: Failed to cancel job group 07db19a1-7fd2-4468-a8db-6ab549839014. Cannot find active jobs for it.
+26/12/16 09:18:30 WARN DAGScheduler: Failed to cancel job group 07db19a1-7fd2-4468-a8db-6ab549839014. Cannot find active jobs for it.
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 09:18:50 INFO SparkContext: Running Spark version 4.1.3
+26/12/16 09:18:50 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 09:18:50 INFO SparkContext: Java version 17.0.19+10
+26/12/16 09:18:50 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/16 09:18:50 INFO ResourceUtils: ==============================================================
+26/12/16 09:18:50 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 09:18:50 INFO ResourceUtils: ==============================================================
+26/12/16 09:18:50 INFO SparkContext: Submitted application: kloudkart-live-shopper-events
+26/12/16 09:18:50 INFO SecurityManager: Changing view acls to: spark
+26/12/16 09:18:50 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 09:18:50 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 09:18:50 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 09:18:50 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 09:18:51 INFO Utils: Successfully started service 'sparkDriver' on port 46153.
+26/12/16 09:18:51 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 09:18:51 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 09:18:51 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 09:18:51 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 09:18:51 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 09:18:51 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-62c8bacf-be4a-4cf1-b558-d406aab64ea2
+26/12/16 09:18:51 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 09:18:51 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 09:18:51 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 09:18:51 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 09:18:51 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 09:18:51 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 09:18:51 INFO SecurityManager: Changing view acls to: spark
+26/12/16 09:18:51 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 09:18:51 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 09:18:51 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 09:18:51 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 09:18:51 INFO Executor: Starting executor ID driver on host 8e731bf32577
+26/12/16 09:18:51 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 09:18:51 INFO Executor: Java version 17.0.19+10
+26/12/16 09:18:51 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 09:18:51 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@5505525f for default.
+26/12/16 09:18:51 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 46329.
+26/12/16 09:18:51 INFO NettyBlockTransferService: Server created on 8e731bf32577:46329
+26/12/16 09:18:51 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 09:18:51 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 8e731bf32577, 46329, None)
+26/12/16 09:18:51 INFO BlockManagerMasterEndpoint: Registering block manager 8e731bf32577:46329 with 1048.8 MiB RAM, BlockManagerId(driver, 8e731bf32577, 46329, None)
+26/12/16 09:18:51 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 8e731bf32577, 46329, None)
+26/12/16 09:18:51 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 8e731bf32577, 46329, None)
+26/12/16 09:18:56 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/16 09:19:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 23284 milliseconds
+26/12/16 09:19:30 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 10333 milliseconds
+26/12/16 09:19:39 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 8281 milliseconds
+26/12/16 09:19:49 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 10419 milliseconds
+26/12/16 09:38:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5053 milliseconds
+26/12/16 09:39:40 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5761 milliseconds
+26/12/16 09:39:46 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5753 milliseconds
+26/12/16 09:39:52 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5899 milliseconds
+26/12/16 09:39:57 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5053 milliseconds
+26/12/16 09:40:45 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5674 milliseconds
+26/12/16 09:40:51 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6048 milliseconds
+26/12/16 09:40:59 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7743 milliseconds
+26/12/16 09:41:05 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6198 milliseconds
+26/12/16 09:41:17 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7956 milliseconds
+26/12/16 09:41:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5223 milliseconds
+26/12/16 09:42:36 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6153 milliseconds
+26/12/16 09:42:43 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7515 milliseconds
+26/12/16 09:42:51 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7524 milliseconds
+26/12/16 09:42:57 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6246 milliseconds
+26/12/16 09:43:03 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6304 milliseconds
+26/12/16 09:43:11 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7753 milliseconds
+26/12/16 09:43:23 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 8383 milliseconds
+26/12/16 09:43:34 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5948 milliseconds
+26/12/16 09:43:40 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6640 milliseconds
+26/12/16 09:43:50 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 9239 milliseconds
+26/12/16 09:43:56 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6708 milliseconds
+26/12/16 09:44:03 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6412 milliseconds
+26/12/16 09:44:11 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 8489 milliseconds
+26/12/16 09:44:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 9074 milliseconds
+26/12/16 09:44:29 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 8429 milliseconds
+26/12/16 09:44:37 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 8148 milliseconds
+26/12/16 09:44:44 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6947 milliseconds
+26/12/16 09:44:50 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6079 milliseconds
+26/12/16 09:44:58 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 8222 milliseconds
+26/12/16 09:45:07 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 9051 milliseconds
+26/12/16 09:45:15 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7443 milliseconds
+26/12/16 09:45:23 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 8394 milliseconds
+26/12/16 09:45:33 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5540 milliseconds
+26/12/16 09:46:00 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5076 milliseconds
+26/12/16 09:46:17 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7233 milliseconds
+26/12/16 09:46:23 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6725 milliseconds
+26/12/16 09:46:29 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5262 milliseconds
+26/12/16 09:46:35 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6367 milliseconds
+26/12/16 09:46:41 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6103 milliseconds
+26/12/16 09:46:46 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5249 milliseconds
+26/12/16 09:46:57 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5885 milliseconds
+26/12/16 09:47:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 7135 milliseconds
+26/12/16 09:47:10 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6158 milliseconds
+26/12/16 09:47:17 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6813 milliseconds
+26/12/16 09:47:26 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 8607 milliseconds
+26/12/16 09:47:32 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6610 milliseconds
+26/12/16 09:47:38 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5409 milliseconds
+26/12/16 09:47:44 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6353 milliseconds
+26/12/16 09:47:50 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6195 milliseconds
+26/12/16 09:47:56 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5347 milliseconds
+26/12/16 09:48:01 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5480 milliseconds
+26/12/16 09:48:07 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5484 milliseconds
+26/12/16 09:48:13 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5791 milliseconds
+26/12/16 09:48:23 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5307 milliseconds
+26/12/16 09:48:29 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6243 milliseconds
+26/12/16 09:48:35 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 5480 milliseconds
+26/12/16 09:51:10 WARN FileStreamSource: Listed 23522 file(s) in 4484 ms
+26/12/16 09:51:11 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6337 milliseconds
