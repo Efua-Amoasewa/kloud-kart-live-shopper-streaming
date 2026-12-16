@@ -62,6 +62,8 @@ class BatchWriter:
     def __call__(self, files_df, batch_id: int) -> None:
         started_at = runlog.utc_now()
         query_id = self.spark.sparkContext.getLocalProperty(QUERY_ID_PROPERTY)
+        # Logged before any work, so after a crash the log shows what was in flight.
+        self.log.write("batch_started", batch_id=batch_id, query_id=query_id)
         files_df.persist()
         try:
             with self.log.stage("classify", batch_id=batch_id):
