@@ -14,6 +14,10 @@ Tables are emptied with TRUNCATE, not dropped, so their definitions, keys
 and views stay exactly as jobs/sql/ created them.
 
     docker compose exec spark python3 /opt/kloudkart/jobs/reset_test_state.py --yes-delete-everything
+
+With --keep-landing the landed files stay: restarting the job then rebuilds
+every table from them, which is how a fix to the parsing rules is applied to
+data already received.
 """
 
 import argparse
@@ -38,7 +42,7 @@ def streaming_job_running() -> bool:
     return finished.returncode == 0
 
 
-def run(quiet: bool) -> None:
+def run(keep_landing: bool, quiet: bool) -> None:
     log = runlog.RunLog("reset_test_state", settings.RUN_LOG_DIR, quiet=quiet)
     if streaming_job_running():
         log.write("run_finished", status="refused", reason="the streaming job is running; stop it first")
@@ -53,24 +57,29 @@ def run(quiet: bool) -> None:
         connection.close()
     with log.stage("delete_checkpoint", path=settings.STREAM_CHECKPOINT):
         shutil.rmtree(settings.STREAM_CHECKPOINT, ignore_errors=True)
-    with log.stage("empty_landing_folder", path=settings.LANDING_DIR):
-        landed = glob.glob(os.path.join(settings.LANDING_DIR, "*.csv"))
-        hidden_partials = glob.glob(os.path.join(settings.LANDING_DIR, ".*.partial"))
-        for path in landed + hidden_partials:
-            os.remove(path)
+    files_deleted = 0
+    if not keep_landing:
+        with log.stage("empty_landing_folder", path=settings.LANDING_DIR):
+            landed = glob.glob(os.path.join(settings.LANDING_DIR, "*.csv"))
+            hidden_partials = glob.glob(os.path.join(settings.LANDING_DIR, ".*.partial"))
+            for path in landed + hidden_partials:
+                os.remove(path)
+            files_deleted = len(landed) + len(hidden_partials)
     log.write("run_finished", status="reset", events_deleted=events_before,
-              files_deleted=len(landed) + len(hidden_partials))
+              landing_kept=keep_landing, files_deleted=files_deleted)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Reset the live tables, checkpoint and landing folder.")
     parser.add_argument("--yes-delete-everything", action="store_true",
                         help="required: confirms you mean to delete all test data")
+    parser.add_argument("--keep-landing", action="store_true",
+                        help="keep the landed files, so the job rebuilds the tables from them")
     parser.add_argument("--quiet", action="store_true", help="write the run log only")
     arguments = parser.parse_args()
     if not arguments.yes_delete_everything:
         parser.error("refusing to reset without --yes-delete-everything")
-    run(arguments.quiet)
+    run(arguments.keep_landing, arguments.quiet)
 
 
 if __name__ == "__main__":
