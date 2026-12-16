@@ -9,7 +9,7 @@ and line by line:
      seconds are reported as "still in flight", not as failures);
   2. the database agrees with the file on how many data lines it holds;
   3. every data line is in exactly one place: shopper_events,
-     duplicate_events or quarantine;
+     duplicate_events or quarantine (the counts add up, and no line is in two);
   4. no event_id is stored twice;
   5. the scoreboard, and the scoreboard by device, equal a fresh count of
      shopper_events, for every category (and device), minute and event type;
@@ -23,11 +23,14 @@ evidence/reconciliation/. Run inside the Spark container:
 
 import argparse
 import datetime as dt
-import glob
 import json
 import os
+import re
 import sys
 
+import psycopg
+
+import job_control
 import postgres_sink
 import runlog
 import settings
@@ -37,7 +40,8 @@ import settings
 # freshness bar itself) is the age after which a missing file is a failure.
 IN_FLIGHT_SECONDS = settings.FRESHNESS_LIMIT_SECONDS
 FAILED_FILES_SHOWN = 10
-RECONCILIATION_DIR = os.path.join(settings.RUN_LOG_DIR, "..", "reconciliation")
+# Lines break on CRLF or LF, as the pipeline splits them.
+LINE_BREAK = re.compile(r"\r?\n")
 
 DATABASE_COUNTS_PER_FILE = """
 SELECT files.file_name,
@@ -77,8 +81,6 @@ WHERE (fresh.views, fresh.cart_adds, fresh.purchases, fresh.late_events)
       IS DISTINCT FROM (board.views, board.cart_adds, board.purchases, board.late_events);
 """
 
-# A duplicate must point at an event that is stored, or at a quarantined
-# line carrying the same id (a re-send of an id whose original was malformed).
 # The same for the scoreboard by device (jobs/sql/004_scoreboard_by_device.sql).
 DEVICE_SCOREBOARD_DIFFERENCES = """
 WITH fresh AS (
@@ -100,6 +102,19 @@ WHERE (fresh.views, fresh.cart_adds, fresh.purchases, fresh.late_events)
       IS DISTINCT FROM (board.views, board.cart_adds, board.purchases, board.late_events);
 """
 
+# A line recorded in more than one of the three line tables.
+LINES_IN_TWO_PLACES = """
+SELECT count(*) FROM (
+    SELECT source_file, source_line FROM live.shopper_events
+    UNION ALL SELECT source_file, source_line FROM live.duplicate_events
+    UNION ALL SELECT source_file, source_line FROM live.quarantine
+) AS every_line
+GROUP BY source_file, source_line
+HAVING count(*) > 1;
+"""
+
+# A duplicate must point at an event that is stored, or at a quarantined
+# line carrying the same id (a re-send of an id whose original was malformed).
 DUPLICATES_WITHOUT_KNOWN_EVENT = """
 SELECT count(*)
 FROM live.duplicate_events AS duplicate
@@ -136,15 +151,17 @@ ORDER BY day_utc;
 
 
 def count_landed_files(landing_dir: str) -> dict:
-    """Data lines per landed file, counted independently of the pipeline:
-    non-empty lines, minus the first line when it is the header."""
+    """Data lines per landed file, counted independently of the pipeline but
+    by the same definition: non-empty lines, minus the first line when it is
+    the header."""
     counts = {}
-    for path in sorted(glob.glob(os.path.join(landing_dir, settings.LANDING_FILE_GLOB))):
+    for path in job_control.landed_file_paths(landing_dir):
         with open(path, encoding="utf-8", newline="") as handle:
-            lines = [line for line in handle.read().splitlines() if line != ""]
-        has_header = bool(lines) and lines[0].startswith(settings.HEADER_PREFIX)
+            all_lines = LINE_BREAK.split(handle.read())
+        non_empty = [line for line in all_lines if line != ""]
+        has_header = all_lines[0].startswith(settings.HEADER_PREFIX)
         modified_at = dt.datetime.fromtimestamp(os.path.getmtime(path), dt.timezone.utc)
-        counts[os.path.basename(path)] = {"data_lines": len(lines) - int(has_header),
+        counts[os.path.basename(path)] = {"data_lines": len(non_empty) - int(has_header),
                                           "landed_at": modified_at}
     return counts
 
@@ -159,7 +176,10 @@ def compare_files(landed: dict, database_rows: list, now: dt.datetime) -> dict:
         row = in_database.get(file_name)
         if row is None:
             age_seconds = (now - landed_file["landed_at"]).total_seconds()
-            (in_flight if age_seconds < IN_FLIGHT_SECONDS else not_ingested).append(file_name)
+            if age_seconds < IN_FLIGHT_SECONDS:
+                in_flight.append(file_name)
+            else:
+                not_ingested.append(file_name)
             continue
         _name, data_lines, events, duplicates, quarantined = row
         if data_lines != landed_file["data_lines"]:
@@ -185,13 +205,22 @@ def query_one(cursor, sql: str):
     return cursor.fetchone()
 
 
+def query_all(cursor, sql: str) -> list:
+    cursor.execute(sql)
+    return cursor.fetchall()
+
+
 def run(quiet: bool) -> int:
     log = runlog.RunLog("reconcile_feed", settings.RUN_LOG_DIR, quiet=quiet)
+    connection = None
     try:
         with log.stage("count_landed_files"):
             landed = count_landed_files(settings.LANDING_DIR)
         with log.stage("read_database"):
             connection = postgres_sink.connect()
+            # One snapshot for every query below, so a batch committing while
+            # the checks run cannot make them disagree with each other.
+            connection.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
             with connection.cursor() as cursor:
                 now = runlog.utc_now()
                 cursor.execute(DATABASE_COUNTS_PER_FILE)
@@ -199,6 +228,7 @@ def run(quiet: bool) -> int:
                 (stored_twice,) = query_one(cursor, EVENT_IDS_STORED_TWICE)
                 (scoreboard_differences,) = query_one(cursor, SCOREBOARD_DIFFERENCES)
                 (device_scoreboard_differences,) = query_one(cursor, DEVICE_SCOREBOARD_DIFFERENCES)
+                lines_in_two_places = len(query_all(cursor, LINES_IN_TWO_PLACES))
                 (orphan_duplicates,) = query_one(cursor, DUPLICATES_WITHOUT_KNOWN_EVENT)
                 (id_collisions,) = query_one(cursor, ID_COLLISIONS)
                 cursor.execute(TOTALS)
@@ -207,12 +237,13 @@ def run(quiet: bool) -> int:
                 cursor.execute(PURCHASES_PER_DAY)
                 purchases_per_day = [dict(zip([column.name for column in cursor.description], row))
                                      for row in cursor.fetchall()]
-            connection.close()
+            connection.commit()
         files = compare_files(landed, per_file, now)
         checks = {
             "every_landed_file_ingested": files["files_not_ingested_count"] == 0,
             "file_line_counts_agree": files["files_with_line_count_mismatch_count"] == 0,
-            "every_line_in_exactly_one_place": files["files_with_unaccounted_lines_count"] == 0,
+            "every_line_in_exactly_one_place": files["files_with_unaccounted_lines_count"] == 0
+                                               and lines_in_two_places == 0,
             "no_event_id_stored_twice": stored_twice == 0,
             "scoreboard_equals_fresh_count": scoreboard_differences == 0,
             "device_scoreboard_equals_fresh_count": device_scoreboard_differences == 0,
@@ -222,10 +253,11 @@ def run(quiet: bool) -> int:
                   "all_passed": all(checks.values()), "files": files, "totals": totals,
                   "scoreboard_cells_that_differ": scoreboard_differences,
                   "event_ids_stored_twice": stored_twice,
+                  "lines_recorded_in_two_places": lines_in_two_places,
                   "id_collisions_not_counted": id_collisions,
                   "purchases_per_day_utc": purchases_per_day}
-        os.makedirs(RECONCILIATION_DIR, exist_ok=True)
-        result_path = os.path.join(RECONCILIATION_DIR, f"{log.run_id}-reconciliation.json")
+        os.makedirs(settings.RECONCILIATION_DIR, exist_ok=True)
+        result_path = os.path.join(settings.RECONCILIATION_DIR, f"{log.run_id}-reconciliation.json")
         with open(result_path, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=2, default=str)
         log.write("run_finished", status="passed" if result["all_passed"] else "failed",
@@ -237,6 +269,9 @@ def run(quiet: bool) -> int:
     except Exception as error:
         log.write("run_finished", status="error", error=repr(error))
         raise
+    finally:
+        if connection is not None:
+            connection.close()
 
 
 def main() -> None:
