@@ -1,0 +1,13 @@
+# Secrets: the only place a password is written down. Never committed.
+.env
+
+# The live feed and Spark's checkpoints are runtime state, not source.
+landing/
+checkpoints/
+
+# Python and editor clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.idea/
