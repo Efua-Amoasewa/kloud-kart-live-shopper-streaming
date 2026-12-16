@@ -119,9 +119,13 @@ def price_text_repaired(raw_price: Column) -> Column:
     return F.regexp_replace(without_prefix, THOUSANDS_SEPARATOR, "")
 
 
-def classify_lines(lines: DataFrame) -> DataFrame:
+def classify_lines(lines: DataFrame, catalogue: dict) -> DataFrame:
     """Parse, type, validate and normalise every data line. A line either gets
-    a quarantine_reason or passes as a candidate event."""
+    a quarantine_reason or passes as a candidate event.
+
+    catalogue maps product_id -> category (live.product_catalogue). For a known
+    product the catalogue decides the category, because an oddly written
+    category is often another category altogether (data_findings F-06)."""
     parsed = (lines
               .withColumn("field_count", field_count(F.col("raw_line")))
               .withColumn("fields", F.from_csv("raw_line", PARSE_SCHEMA))
@@ -130,7 +134,10 @@ def classify_lines(lines: DataFrame) -> DataFrame:
 
     event_time = parse_event_time(F.col("event_time"))
     event_type = lookup(settings.EVENT_TYPE_SPELLINGS, F.lower(F.trim("event_type")))
-    category = lookup(settings.CATEGORY_SPELLINGS, F.lower(F.trim("category")))
+    category_from_text = lookup(settings.CATEGORY_SPELLINGS, F.lower(F.trim("category")))
+    product_number = F.trim("product_id").try_cast("int")
+    category_from_catalogue = lookup(catalogue, product_number)
+    category = F.coalesce(category_from_catalogue, category_from_text)
     quantity = F.trim("quantity").try_cast("int")
     currency = F.trim("currency")
     seconds_late = F.col("landed_at").cast("long") - event_time.cast("long")
@@ -146,9 +153,7 @@ def classify_lines(lines: DataFrame) -> DataFrame:
     price_in_range = price_ghs.between(settings.MIN_UNIT_PRICE_GHS,
                                        settings.MAX_UNIT_PRICE_GHS)
 
-    product_number = F.trim("product_id").try_cast("int")
-    product_in_catalogue = product_number.between(settings.MIN_PRODUCT_ID,
-                                                  settings.MAX_PRODUCT_ID)
+    product_in_catalogue = category_from_catalogue.isNotNull()
 
     quarantine_reason = (
         F.when(F.col("field_count") > MAX_FIELD_COUNT, "too_many_fields")
@@ -175,7 +180,11 @@ def classify_lines(lines: DataFrame) -> DataFrame:
 
     repairs = F.concat_ws(",", F.array_compact(F.array(
         F.when(F.trim("event_type") != event_type, F.lit("event_type_spelling")),
-        F.when(F.col("category") != category, F.lit("category_spelling")),
+        F.when(category_from_catalogue.isNotNull()
+               & (category_from_text.isNull() | (category_from_text != category_from_catalogue)),
+               F.lit("category_from_catalogue")),
+        F.when((F.col("category") != category) & (category_from_text == category),
+               F.lit("category_spelling")),
         F.when(~F.trim("event_time").rlike("^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T]"),
                F.lit("event_time_layout")),
         F.when(city_raw.contains(CITY_REGION_SEPARATOR), F.lit("city_suffix_removed")))))

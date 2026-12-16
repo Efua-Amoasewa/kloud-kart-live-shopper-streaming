@@ -77,10 +77,8 @@ KNOWN_DEVICES = ["android", "ios", "desktop", "mobile_web"]
 EVENT_ID_PATTERN = "^e-[0-9a-f]{13}$"
 SESSION_ID_PATTERN = "^s-[0-9a-f]{10}$"
 CUSTOMER_ID_PATTERN = "^c-[0-9]{6}$"
-# The catalogue's product ids are 9001-9026 in this feed; anything outside
-# 9001-9999 is not a product Kloud Kart sells (data_findings F-07).
-MIN_PRODUCT_ID = 9001
-MAX_PRODUCT_ID = 9999
+# Which products exist, and their category, comes from live.product_catalogue
+# (jobs/sql/003_product_catalogue.sql), not from a range in code.
 # One shopper action moves 1-5 units in the feed; 50 is a generous ceiling
 # for a household, and 0 or negative quantities are never real.
 MIN_QUANTITY = 1

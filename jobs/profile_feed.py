@@ -244,9 +244,6 @@ def profile_products(rows: list) -> dict:
         categories_per_product[product].add(normalised_category(row["fields"][category_position]))
     numeric_ids = sorted(int(product) for product in occurrences if product.isdigit())
     catalogue = [product for product in numeric_ids if occurrences[str(product)] > 1]
-    rows_outside_catalogue_range = sum(
-        occurrences[str(product)] for product in numeric_ids
-        if not settings.MIN_PRODUCT_ID <= product <= settings.MAX_PRODUCT_ID)
     return {"blank_product_ids": occurrences[""],
             "distinct_numeric_ids": len(numeric_ids),
             "ids_seen_more_than_once_min_max": [min(catalogue), max(catalogue)] if catalogue else None,
@@ -254,7 +251,6 @@ def profile_products(rows: list) -> dict:
             "ids_seen_once_count": sum(1 for product in numeric_ids if occurrences[str(product)] == 1),
             "ids_with_more_than_one_category": sum(1 for product, cats in categories_per_product.items()
                                                    if product != "" and len(cats) > 1),
-            "rows_with_id_outside_9001_9999": rows_outside_catalogue_range,
             "ids_seen_more_than_once": catalogue[:TOP_VALUES * 3]}
 
 

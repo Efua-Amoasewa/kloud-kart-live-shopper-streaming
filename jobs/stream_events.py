@@ -51,8 +51,10 @@ class BatchWriter:
     """The foreachBatch handler: classify a micro-batch's files in Spark, then
     commit them to PostgreSQL in one transaction."""
 
-    def __init__(self, spark: SparkSession, connection: psycopg.Connection, log: runlog.RunLog):
+    def __init__(self, spark: SparkSession, connection: psycopg.Connection,
+                 catalogue: dict, log: runlog.RunLog):
         self.spark = spark
+        self.catalogue = catalogue
         self.connection = connection
         self.log = log
 
@@ -65,7 +67,7 @@ class BatchWriter:
                 file_rows = [tuple(row) for row in
                              parse_events.describe_files(files_df).collect()]
                 classified = parse_events.classify_lines(
-                    parse_events.split_into_lines(files_df)).collect()
+                    parse_events.split_into_lines(files_df), self.catalogue).collect()
         finally:
             files_df.unpersist()
         event_rows, quarantine_rows = split_outcomes(classified)
@@ -125,11 +127,13 @@ def run(available_now: bool, quiet: bool) -> None:
         with log.stage("connect_and_apply_schema"):
             connection = postgres_sink.connect()
             postgres_sink.apply_schema(connection, schema_files())
+            catalogue = postgres_sink.load_catalogue(connection)
+            log.write("catalogue_loaded", products=len(catalogue))
         with log.stage("start_spark"):
             spark = build_spark()
             log.write("spark_version", version=spark.version)
         with log.stage("start_query"):
-            writer = BatchWriter(spark, connection, log)
+            writer = BatchWriter(spark, connection, catalogue, log)
             stream_writer = (parse_events.read_landed_files(spark, settings.LANDING_DIR)
                              .writeStream
                              .queryName(settings.STREAM_NAME)

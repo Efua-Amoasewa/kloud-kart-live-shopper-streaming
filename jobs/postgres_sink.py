@@ -165,6 +165,17 @@ def connect() -> psycopg.Connection:
     return connection
 
 
+def load_catalogue(connection: psycopg.Connection) -> dict:
+    """product_id -> category, from live.product_catalogue."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT product_id, category FROM live.product_catalogue;")
+        catalogue = dict(cursor.fetchall())
+    connection.commit()
+    if not catalogue:
+        raise RuntimeError("live.product_catalogue is empty: run jobs/sql/003_product_catalogue.sql")
+    return catalogue
+
+
 def apply_schema(connection: psycopg.Connection, sql_files: list) -> None:
     """Create whatever tables are missing. The SQL never drops anything."""
     with connection.cursor() as cursor:
