@@ -54,22 +54,31 @@ def per_hundred(purchases, cart_adds):
 
 
 def assess(row: tuple) -> dict:
+    """Judge one category: enough data to judge, dropped, or recovered."""
     category, recent_carts, recent_buys, baseline_carts, baseline_buys = row
-    recent_rate = per_hundred(recent_buys, recent_carts)
-    baseline_rate = per_hundred(baseline_buys, baseline_carts)
-    enough_carts = (recent_carts or 0) >= settings.CONVERSION_MIN_RECENT_CART_ADDS
-    dropped = (enough_carts and recent_rate is not None and baseline_rate is not None
-               and recent_rate <= settings.CONVERSION_DROP_SHARE * baseline_rate)
-    return {"category": category, "recent_cart_adds": int(recent_carts or 0),
+    recent_cart_adds = int(recent_carts or 0)
+    baseline_cart_adds = int(baseline_carts or 0)
+    recent_rate = per_hundred(recent_buys, recent_cart_adds)
+    baseline_rate = per_hundred(baseline_buys, baseline_cart_adds)
+    enough_data = (recent_cart_adds >= settings.CONVERSION_MIN_RECENT_CART_ADDS
+                   and baseline_cart_adds >= settings.CONVERSION_MIN_BASELINE_CART_ADDS
+                   and recent_rate is not None and baseline_rate is not None)
+    dropped = enough_data and recent_rate <= settings.CONVERSION_DROP_SHARE * baseline_rate
+    recovered = enough_data and recent_rate >= settings.CONVERSION_RECOVER_SHARE * baseline_rate
+    return {"category": category, "recent_cart_adds": recent_cart_adds,
             "recent_purchases": int(recent_buys or 0),
+            "baseline_cart_adds": baseline_cart_adds,
             "recent_per_100_cart_adds": recent_rate,
-            "baseline_per_100_cart_adds": baseline_rate, "dropped": dropped}
+            "baseline_per_100_cart_adds": baseline_rate,
+            "enough_data": enough_data, "dropped": dropped, "recovered": recovered}
 
 
 def message(state: str, reading: dict) -> tuple:
-    subject = (f"[Kloud Kart promotions] {state}: {reading['category']} carts are not "
-               f"turning into purchases" if state != "RECOVERED" else
-               f"[Kloud Kart promotions] RECOVERED: {reading['category']} purchases per cart are back")
+    category = reading["category"]
+    if state == "RECOVERED":
+        subject = f"[Kloud Kart promotions] RECOVERED: {category} purchases per cart are back"
+    else:
+        subject = f"[Kloud Kart promotions] {state}: {category} carts are not turning into purchases"
     body = "\n".join([
         f"{reading['category']}, last {settings.CONVERSION_RECENT_MINUTES} minutes:",
         f"  {reading['recent_cart_adds']} cart adds, {reading['recent_purchases']} purchases",
@@ -87,21 +96,32 @@ def message(state: str, reading: dict) -> tuple:
 
 
 class ConversionWatch:
+    """Per category: quiet -> DROP when the rate falls to half the baseline;
+    DROP -> RECOVERED only when it is back above three quarters with enough
+    cart adds. Between the two, or without enough data, nothing changes, so a
+    rate hovering near the line, or a category gone quiet, sends nothing."""
+
     def __init__(self, log: runlog.RunLog):
         self.log = log
         self.flagged_since = {}
         self.last_mail_at = {}
+
+    def reminder_due(self, category: str, now) -> bool:
+        last_mail = self.last_mail_at.get(category)
+        if last_mail is None:
+            return True  # the first email failed to send: try again
+        return (now - last_mail).total_seconds() >= settings.CONVERSION_REMINDER_SECONDS
 
     def observe(self, reading: dict, now) -> None:
         category = reading["category"]
         if reading["dropped"]:
             if category not in self.flagged_since:
                 self.flagged_since[category] = now
+                self.last_mail_at.pop(category, None)
                 self.notify("DROP", reading, now)
-            elif (now - self.last_mail_at.get(category, now)).total_seconds() \
-                    >= settings.CONVERSION_REMINDER_SECONDS:
+            elif self.reminder_due(category, now):
                 self.notify("STILL LOW (reminder)", reading, now)
-        elif category in self.flagged_since:
+        elif category in self.flagged_since and reading["recovered"]:
             del self.flagged_since[category]
             self.notify("RECOVERED", reading, now)
 
@@ -121,7 +141,12 @@ def run(quiet: bool, max_checks: int) -> None:
                         extra={"recent_minutes": settings.CONVERSION_RECENT_MINUTES,
                                "baseline_minutes": settings.CONVERSION_BASELINE_MINUTES,
                                "min_recent_cart_adds": settings.CONVERSION_MIN_RECENT_CART_ADDS,
-                               "drop_share": settings.CONVERSION_DROP_SHARE})
+                               "min_baseline_cart_adds": settings.CONVERSION_MIN_BASELINE_CART_ADDS,
+                               "drop_share": settings.CONVERSION_DROP_SHARE,
+                               "recover_share": settings.CONVERSION_RECOVER_SHARE})
+    connection = None
+    windows = {"recent": settings.CONVERSION_RECENT_MINUTES,
+               "baseline": settings.CONVERSION_BASELINE_MINUTES}
     try:
         with log.stage("connect"):
             connection = postgres_sink.connect()
@@ -129,15 +154,16 @@ def run(quiet: bool, max_checks: int) -> None:
         checks = 0
         while max_checks == 0 or checks < max_checks:
             now = runlog.utc_now()
-            with connection.cursor() as cursor:
-                cursor.execute(RATES_BY_CATEGORY, {"recent": settings.CONVERSION_RECENT_MINUTES,
-                                                   "baseline": settings.CONVERSION_BASELINE_MINUTES})
-                rows = cursor.fetchall()
-            connection.commit()
-            readings = [assess(row) for row in rows]
-            log.write("reading", categories=readings)
-            for reading in readings:
-                watch.observe(reading, now)
+            # Logs nothing on success: this runs every minute.
+            with log.errors_named("check"):
+                with connection.cursor() as cursor:
+                    cursor.execute(RATES_BY_CATEGORY, windows)
+                    rows = cursor.fetchall()
+                connection.commit()
+                readings = [assess(row) for row in rows]
+                log.write("reading", categories=readings)
+                for reading in readings:
+                    watch.observe(reading, now)
             checks += 1
             time.sleep(settings.CONVERSION_CHECK_SECONDS)
         log.write("run_finished", status="stopped", checks=checks)
@@ -146,6 +172,9 @@ def run(quiet: bool, max_checks: int) -> None:
     except Exception as error:
         log.write("run_finished", status="failed", error=repr(error))
         raise
+    finally:
+        if connection is not None:
+            connection.close()
 
 
 def main() -> None:
