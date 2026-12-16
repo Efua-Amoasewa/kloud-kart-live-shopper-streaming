@@ -1,0 +1,111 @@
+"""
+settings.py -- every setting the Kloud Kart live pipeline uses, in one place.
+
+Paths and connection details come from the environment that
+docker-compose.yml sets from .env; nothing secret is written here. Every
+number below has a comment saying why it has that value.
+"""
+
+import os
+
+# ----------------------------------------------------------------- locations
+# Container-side paths of the two mounts, set by docker-compose.yml.
+LANDING_DIR = os.environ.get("LANDING_DIR", "/opt/kloudkart/landing")
+CHECKPOINT_DIR = os.environ.get("CHECKPOINT_DIR", "/opt/kloudkart/checkpoints")
+JOBS_DIR = os.path.dirname(os.path.abspath(__file__))
+SQL_DIR = os.path.join(JOBS_DIR, "sql")
+# Run logs are written next to the code so they can be committed as evidence.
+RUN_LOG_DIR = os.path.join(JOBS_DIR, "..", "evidence", "run_logs")
+
+# The streaming query's checkpoint. The suffix is the scoreboard's version:
+# a change the checkpoint cannot absorb gets a new folder (runbook.md).
+STREAM_NAME = "shopper_events"
+STREAM_CHECKPOINT = os.path.join(CHECKPOINT_DIR, f"{STREAM_NAME}_v1")
+
+# Only files the storefront finished writing. The generator writes
+# ".<name>.partial" first and renames it; Spark skips names starting with ".".
+LANDING_FILE_GLOB = "events_*.csv"
+
+# ------------------------------------------------------------------- spark
+# The container is pinned to 2 CPUs by cgroup, but the JVM sees all 8 host
+# CPUs, so "local[*]" would start 8 threads fighting over 2 CPUs.
+SPARK_MASTER = "local[2]"
+# One task per CPU: a micro-batch is a few files of ~100 rows each, so more
+# shuffle partitions would only add scheduling overhead.
+SHUFFLE_PARTITIONS = 2
+# Ghana keeps UTC all year (no daylight saving), and the feed writes UTC.
+SESSION_TIME_ZONE = "UTC"
+# How often a micro-batch starts. The freshness bar is 30 s from a file
+# landing to its rows being queryable; a 5 s trigger leaves the rest of the
+# budget for reading, validating and committing (measured in latency_report.md).
+TRIGGER_INTERVAL = "5 seconds"
+# Cap on files per micro-batch, so a backlog (after an outage or a replay)
+# is worked off in steady bites instead of one batch that blows the 30 s.
+# At ~100 rows a file, 200 files is ~20,000 rows: one batch stays well
+# inside the freshness budget on 2 CPUs (load test, latency_report.md).
+MAX_FILES_PER_TRIGGER = 200
+
+# ------------------------------------------------------------ the feed's shape
+# Columns in the order the storefront writes them (the file header).
+FEED_COLUMNS = [
+    "event_id", "event_time", "session_id", "customer_id", "product_id",
+    "category", "event_type", "quantity", "unit_price", "currency",
+    "device", "city",
+]
+# Some files carry one extra trailing column for an A/B test (data_findings F-08).
+OPTIONAL_COLUMNS = ["ab_variant"]
+HEADER_PREFIX = "event_id,"
+
+# Canonical names for the spellings seen in the feed (data_findings.md).
+EVENT_TYPE_SPELLINGS = {
+    "view": "view", "page_view": "view", "product_view": "view",
+    "add_to_cart": "add_to_cart", "cart_add": "add_to_cart",
+    "addtocart": "add_to_cart",
+    "purchase": "purchase", "checkout": "purchase",
+}
+CATEGORY_SPELLINGS = {
+    "phones and accessories": "Phones and Accessories",
+    "phones & accessories": "Phones and Accessories",
+    "appliances": "Appliances",
+    "fashion": "Fashion",
+    "groceries": "Groceries",
+}
+KNOWN_DEVICES = ["android", "ios", "desktop", "mobile_web"]
+
+# ------------------------------------------------------- plausible value ranges
+# Ids: the storefront's own formats (e-<13 hex>, s-<10 hex>, c-<6 digits>).
+EVENT_ID_PATTERN = "^e-[0-9a-f]{13}$"
+SESSION_ID_PATTERN = "^s-[0-9a-f]{10}$"
+CUSTOMER_ID_PATTERN = "^c-[0-9]{6}$"
+# The catalogue's product ids are 9001-9026 in this feed; anything outside
+# 9001-9999 is not a product Kloud Kart sells (data_findings F-07).
+MIN_PRODUCT_ID = 9001
+MAX_PRODUCT_ID = 9999
+# One shopper action moves 1-5 units in the feed; 50 is a generous ceiling
+# for a household, and 0 or negative quantities are never real.
+MIN_QUANTITY = 1
+MAX_QUANTITY = 50
+# Catalogue prices run from about GH₵4 to GH₵6,500; GH₵100,000 is far above
+# anything sold, so a larger figure is a unit or typing error.
+MIN_UNIT_PRICE_GHS = 0.01
+MAX_UNIT_PRICE_GHS = 100_000.0
+# Prices quoted in pesewas ("GHp") are converted: 100 pesewas = 1 cedi.
+PESEWAS_PER_CEDI = 100
+# Event time against the moment the file landed. The storefront's clock may
+# run slightly ahead, so allow 5 minutes into the future; anything later is
+# a broken clock. Events more than 48 hours late are rejected as implausible:
+# the latest genuine lateness measured in the feed is about 30 hours
+# (data_findings F-05, ADR-003), so 48 hours keeps every real one with margin.
+MAX_SECONDS_AHEAD_OF_LANDING = 5 * 60
+MAX_SECONDS_LATE = 48 * 60 * 60
+# An event is "late" for the scoreboard when it lands more than 2 minutes
+# after it happened: normal events land within ~25 s (data_findings F-05).
+LATE_AFTER_SECONDS = 2 * 60
+
+# ------------------------------------------------------------------ database
+# Connection details come from the environment, never from code or files.
+PG_ENV_KEYS = ["PGHOST", "PGPORT", "PGDATABASE", "PGUSER", "PGPASSWORD"]
+SCHEMA = "live"
+
+# ------------------------------------------------------------- freshness alert
+FRESHNESS_LIMIT_SECONDS = 30
