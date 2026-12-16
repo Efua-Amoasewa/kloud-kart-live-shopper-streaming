@@ -26,7 +26,7 @@ DRILL_CATEGORY = "Phones and Accessories"
 # The phone products in live.product_catalogue.
 DRILL_PRODUCTS = list(range(9001, 9009))
 # Enough cart adds to halve the category's recent purchases-per-cart rate:
-# at today's volume it sees ~470 cart adds and ~110 purchases in 15 minutes.
+# in the official run it saw about 750 cart adds and 160 purchases in 15 minutes.
 DRILL_CART_ADDS = 600
 DRILL_PRICE_GHS = "120.00"
 EVENT_ID_HEX_DIGITS = 13
