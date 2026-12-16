@@ -42,6 +42,7 @@ Every scenario below ran on the Spark job at the settings in
 | Flash sale (double traffic, ~59 events/s), official run on a fresh state | 1 run, 200 files | 3.68 s | 5.91 s | 15.55 s | **Yes**: the worst is the first file after the job's start, Spark's warm-up included |
 | Same flash sale, checked by the outside probe | 1 run, 200 files | 3.67 s | 5.91 s | 15.6 s | **Yes** |
 | Drill 1 rehearsal: job killed mid-batch, restarted from the runbook | 1 run, the 33 files that landed during the outage | 50.02 s | 91.66 s | 94.35 s | **No**, as expected: the job was down from the kill until the runbook restart 67 s later. The alert fired 31 s after the kill (postmortem.md) |
+| Drill 2 rehearsal: planned switch to a new scoreboard and a new checkpoint | 1 run, the 16 files that landed during the switch | n/a | n/a | 47.5 s | **No** for 6 of the 16, as expected during a planned stop of about 50 s. The alert fired and cleared (`evidence/drill2_rehearsal/`) |
 | Load test, Spark: highest rate held | 3 min at 2,560 events/s | 8.96 s | 14.57 s | 18.38 s | **Yes**; broke at 5,120 (below) |
 
 Sources:
