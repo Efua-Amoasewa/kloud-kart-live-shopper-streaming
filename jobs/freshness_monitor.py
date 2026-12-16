@@ -71,7 +71,7 @@ def measure_staleness(connection, now: dt.datetime) -> dict:
             "oldest_waiting_seconds": round(oldest_age, 1), "last_commit": last_commit}
 
 
-def send_mail(subject: str, body: str, to: str = settings.ALERT_TO) -> None:
+def send_mail(subject: str, body: str, to: str) -> None:
     message = EmailMessage()
     message["From"] = settings.ALERT_FROM
     message["To"] = to
@@ -137,7 +137,7 @@ class FreshnessAlert:
         if state == "CLEARED":
             subject = "[Kloud Kart live] CLEARED: shopper numbers are fresh again"
         try:
-            send_mail(subject, alert_body(state, reading, self.stale_since))
+            send_mail(subject, alert_body(state, reading, self.stale_since), to=settings.ALERT_TO)
         except (OSError, smtplib.SMTPException) as error:
             # Keep watching; with no mail recorded, the next stale check retries.
             self.log.write("alert_delivery_failed", state=state, error=repr(error), **reading)

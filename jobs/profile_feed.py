@@ -102,10 +102,14 @@ def read_feed(landing_dir: str) -> tuple:
     return files, rows
 
 
+def file_sequence(file_facts: dict) -> int:
+    return sequence_number(file_facts["file"])
+
+
 def profile_files(files: list) -> dict:
     sequences = sorted(sequence_number(item["file"]) for item in files)
     expected = set(range(sequences[0], sequences[-1] + 1)) if sequences else set()
-    by_sequence = sorted(files, key=lambda item: sequence_number(item["file"]))
+    by_sequence = sorted(files, key=file_sequence)
     landed_before_predecessor = sum(
         1 for previous, current in zip(by_sequence, by_sequence[1:])
         if current["landed_at"] < previous["landed_at"])
