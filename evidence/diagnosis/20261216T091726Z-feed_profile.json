@@ -1,0 +1,301 @@
+{
+  "run_id": "20261216T091726Z",
+  "files": {
+    "files": 798,
+    "files_without_header": 17,
+    "header_widths": {
+      "12": 766,
+      "13": 15
+    },
+    "first_sequence": 2,
+    "last_sequence": 800,
+    "missing_sequence_numbers": [
+      600
+    ],
+    "files_landed_before_a_lower_numbered_file": 0,
+    "data_rows_per_file_min_median_max": [
+      40,
+      92.0,
+      278
+    ],
+    "first_landing": "2026-12-16 08:42:37.081267+00:00",
+    "last_landing": "2026-12-16 09:15:19.437045+00:00"
+  },
+  "data_rows": 82865,
+  "fields_per_row": {
+    "12": 80987,
+    "9": 24,
+    "11": 19,
+    "7": 24,
+    "5": 25,
+    "8": 32,
+    "6": 24,
+    "4": 26,
+    "13": 1682,
+    "10": 22
+  },
+  "event_time": {
+    "layouts": {
+      "plain yyyy-mm-dd hh:mm:ss": 66073,
+      "epoch milliseconds": 4548,
+      "iso with +00:00 offset": 10688,
+      "report export dd/mm/yyyy hh:mm": 1322
+    },
+    "unreadable_values": {
+      "": 56,
+      "2026-13-45 99:99:99": 54,
+      "not_a_date": 53,
+      "0000-00-00 00:00:00": 71
+    },
+    "lateness_buckets": {
+      "ahead of landing (negative)": 0,
+      "0-30 s": 63677,
+      "30 s-2 min": 712,
+      "2-30 min": 17861,
+      "30 min-2 h": 42,
+      "2-30 h": 331,
+      "over 30 h": 8
+    },
+    "lateness_seconds_min_median_max": [
+      0.001317,
+      17.00523,
+      108430.242263
+    ]
+  },
+  "event_type_spellings": {
+    "product_view": 11818,
+    "view": 34670,
+    "AddToCart": 2147,
+    "PAGE_VIEW": 11539,
+    "View": 11570,
+    "cart_add": 2233,
+    "PURCHASE": 388,
+    "add_to_cart": 6430,
+    "purchase": 1236,
+    "Purchase": 381,
+    "checkout": 378
+  },
+  "category_spellings": {
+    "Phones and Accessories": 25211,
+    "Groceries": 19203,
+    "Appliances": 19119,
+    "Fashion": 18868,
+    "fashion": 80,
+    "phones & accessories": 90,
+    "Phones and accessories": 100,
+    "PHONES AND ACCESSORIES": 65,
+    "Groceries ": 78
+  },
+  "quantities": {
+    "1": 78934,
+    "3": 922,
+    "2": 2204,
+    "-1": 146,
+    "0": 134,
+    "-2": 158,
+    "5": 268
+  },
+  "prices": {
+    "currencies": {
+      "GHS": 81786,
+      "GHp": 924
+    },
+    "non_numeric_prices": {
+      "1,240.00": 99,
+      "N/A": 94,
+      "GHS 240.00": 136,
+      "null": 95,
+      "": 98
+    },
+    "ghp_price_divided_by_usual_ghs_price": {
+      "100.0": 911
+    },
+    "distinct_ghs_prices_per_product_max": 2
+  },
+  "products": {
+    "blank_product_ids": 344,
+    "distinct_numeric_ids": 219,
+    "ids_seen_more_than_once_min_max": [
+      9001,
+      59891
+    ],
+    "ids_seen_once": [
+      50016,
+      50046,
+      50062,
+      50114,
+      50282,
+      50302,
+      50373,
+      50482,
+      50631,
+      50666,
+      50726,
+      50741,
+      50916,
+      50934,
+      50983
+    ],
+    "ids_seen_once_count": 138,
+    "ids_with_more_than_one_category": 30,
+    "ids_seen_more_than_once": [
+      9001,
+      9002,
+      9003,
+      9004,
+      9005,
+      9006,
+      9007,
+      9008,
+      9009,
+      9010,
+      9011,
+      9012,
+      9013,
+      9014,
+      9015,
+      9016,
+      9017,
+      9018,
+      9019,
+      9020,
+      9021,
+      9022,
+      9023,
+      9024,
+      9025,
+      9026,
+      50023,
+      50345,
+      50507,
+      50812,
+      50866,
+      50889,
+      51246,
+      51249,
+      51441,
+      51501,
+      51530,
+      51532,
+      51670,
+      51907,
+      52114,
+      52141,
+      52668,
+      53026,
+      53540
+    ]
+  },
+  "duplicates": {
+    "event_ids_seen_more_than_once": 17787,
+    "extra_copies": 19542,
+    "extra_copies_by_kind": {
+      "different file, different content": 3390,
+      "same file, identical content": 338,
+      "different file, identical content": 15814
+    },
+    "fields_that_differ_between_copies": {
+      "event_time": 3386,
+      "session_id": 2164,
+      "customer_id": 1785,
+      "city": 1797,
+      "product_id": 1922,
+      "category": 1516,
+      "unit_price": 1926,
+      "device": 1343,
+      "event_type": 510,
+      "quantity": 133,
+      "currency": 5
+    },
+    "different_content_copies_whose_content_is_another_row_of_the_same_file": 234
+  },
+  "sessions_customers_places": {
+    "blank_session_ids": 309,
+    "sessions_with_spelling": {
+      "purchase": 1598,
+      "checkout": 305
+    },
+    "of_those_sessions_with_an_add_to_cart": {
+      "purchase": 1590,
+      "checkout": 302
+    },
+    "sessions_with_both_purchase_and_checkout": 3,
+    "blank_customer_ids": 34669,
+    "customer_ids_total": 82865,
+    "cities": [
+      [
+        "Accra",
+        16694
+      ],
+      [
+        "Kumasi",
+        8447
+      ],
+      [
+        "Ho",
+        8380
+      ],
+      [
+        "Lagos",
+        8377
+      ],
+      [
+        "Cape Coast",
+        8248
+      ],
+      [
+        "Sunyani",
+        8165
+      ],
+      [
+        "Takoradi",
+        8146
+      ],
+      [
+        "Tema",
+        8064
+      ],
+      [
+        "Tamale",
+        7965
+      ],
+      [
+        "Accra, Greater Accra",
+        40
+      ],
+      [
+        "Lagos, Greater Accra",
+        27
+      ],
+      [
+        "Tema, Greater Accra",
+        23
+      ],
+      [
+        "Takoradi, Greater Accra",
+        22
+      ],
+      [
+        "Cape Coast, Greater Accra",
+        17
+      ],
+      [
+        "Ho, Greater Accra",
+        15
+      ]
+    ],
+    "cities_with_a_comma": 183,
+    "devices": {
+      "ios": 13799,
+      "desktop": 13631,
+      "mobile_web": 13661,
+      "android": 41597
+    }
+  },
+  "volume": {
+    "landing_span_seconds": 1962.4,
+    "data_rows_per_second": 42.23,
+    "purchase_rows": 2382,
+    "purchase_rows_per_day_at_this_rate": 104876
+  }
+}

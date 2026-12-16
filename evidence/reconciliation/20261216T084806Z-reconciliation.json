@@ -1,0 +1,54 @@
+{
+  "run_id": "20261216T084806Z",
+  "checked_at": "2026-12-16 08:48:06.291183+00:00",
+  "checks": {
+    "every_landed_file_ingested": false,
+    "file_line_counts_agree": true,
+    "every_line_in_exactly_one_place": true,
+    "no_event_id_stored_twice": true,
+    "scoreboard_equals_fresh_count": true,
+    "every_duplicate_points_at_a_stored_event": true
+  },
+  "all_passed": false,
+  "files": {
+    "files_landed": 110,
+    "data_lines_landed": 8679,
+    "files_ingested": 85,
+    "files_in_flight": 10,
+    "files_not_ingested": [
+      "events_000087_20261216T084652.csv",
+      "events_000088_20261216T084655.csv",
+      "events_000089_20261216T084658.csv",
+      "events_000090_20261216T084701.csv",
+      "events_000091_20261216T084704.csv",
+      "events_000092_20261216T084707.csv",
+      "events_000093_20261216T084710.csv",
+      "events_000094_20261216T084713.csv",
+      "events_000095_20261216T084716.csv",
+      "events_000096_20261216T084719.csv"
+    ],
+    "files_not_ingested_count": 15,
+    "files_with_line_count_mismatch": [],
+    "files_with_line_count_mismatch_count": 0,
+    "files_with_unaccounted_lines": [],
+    "files_with_unaccounted_lines_count": 0,
+    "ingested_files_no_longer_in_landing": []
+  },
+  "totals": {
+    "events": 6612,
+    "duplicates": 64,
+    "quarantined": 73,
+    "scoreboard_events": "6612"
+  },
+  "scoreboard_cells_that_differ": 0,
+  "event_ids_stored_twice": 0,
+  "purchases_per_day_utc": [
+    {
+      "day_utc": "2026-12-16",
+      "purchases": 185,
+      "units": 250,
+      "revenue_ghs_known_prices": "473603.43",
+      "purchases_without_price": 1
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "run_id": "20261216T085020Z",
+  "files": {
+    "files": 154,
+    "files_without_header": 5,
+    "header_widths": {
+      "12": 148,
+      "13": 1
+    },
+    "first_sequence": 2,
+    "last_sequence": 155,
+    "missing_sequence_numbers": [],
+    "files_landed_before_a_lower_numbered_file": 0,
+    "data_rows_per_file_min_median_max": [
+      40,
+      80.5,
+      125
+    ],
+    "first_landing": "2026-12-16 08:42:37.081267+00:00",
+    "last_landing": "2026-12-16 08:50:17.334883+00:00"
+  },
+  "data_rows": 12166,
+  "fields_per_row": {
+    "12": 12039,
+    "9": 4,
+    "11": 4,
+    "7": 4,
+    "5": 7,
+    "8": 4,
+    "6": 4,
+    "4": 2,
+    "13": 97,
+    "10": 1
+  },
+  "event_time": {
+    "layouts": {
+      "plain yyyy-mm-dd hh:mm:ss": 9671,
+      "epoch milliseconds": 665,
+      "iso with +00:00 offset": 1592,
+      "report export dd/mm/yyyy hh:mm": 202
+    },
+    "unreadable_values": {
+      "": 6,
+      "2026-13-45 99:99:99": 11,
+      "not_a_date": 8,
+      "0000-00-00 00:00:00": 11
+    },
+    "lateness_buckets": {
+      "ahead of landing (negative)": 0,
+      "0-30 s": 11552,
+      "30 s-2 min": 146,
+      "2-30 min": 384,
+      "30 min-2 h": 0,
+      "2-30 h": 47,
+      "over 30 h": 1
+    },
+    "lateness_seconds_min_median_max": [
+      0.001317,
+      13.639621,
+      108000.157708
+    ]
+  },
+  "event_type_spellings": {
+    "product_view": 1746,
+    "view": 5050,
+    "AddToCart": 293,
+    "PAGE_VIEW": 1711,
+    "View": 1734,
+    "cart_add": 347,
+    "PURCHASE": 69,
+    "add_to_cart": 922,
+    "purchase": 173,
+    "Purchase": 55,
+    "checkout": 53
+  },
+  "category_spellings": {
+    "Phones and Accessories": 3772,
+    "Groceries": 2775,
+    "Appliances": 2770,
+    "Fashion": 2781,
+    "fashion": 19,
+    "phones & accessories": 14,
+    "Phones and accessories": 9,
+    "PHONES AND ACCESSORIES": 10,
+    "Groceries ": 7
+  },
+  "quantities": {
+    "1": 11596,
+    "3": 131,
+    "2": 318,
+    "-1": 20,
+    "0": 25,
+    "-2": 21,
+    "5": 38
+  },
+  "prices": {
+    "currencies": {
+      "GHS": 11998,
+      "GHp": 143
+    },
+    "non_numeric_prices": {
+      "1,240.00": 23,
+      "N/A": 14,
+      "GHS 240.00": 21,
+      "null": 19,
+      "": 17
+    },
+    "ghp_price_divided_by_usual_ghs_price": {
+      "4.0726": 1,
+      "100.0": 136,
+      "546.4064": 1
+    },
+    "distinct_ghs_prices_per_product_max": 20
+  },
+  "products": {
+    "blank_product_ids": 48,
+    "distinct_numeric_ids": 60,
+    "ids_seen_more_than_once_min_max": [
+      9001,
+      51501
+    ],
+    "ids_seen_once": [
+      50282,
+      50726,
+      50741,
+      51316,
+      51519,
+      51532,
+      52239,
+      52474,
+      52610,
+      53256,
+      53408,
+      53687,
+      53706,
+      53809,
+      53839
+    ],
+    "ids_seen_once_count": 33,
+    "ids_with_more_than_one_category": 21
+  },
+  "duplicates": {
+    "event_ids_seen_more_than_once": 129,
+    "extra_copies": 132,
+    "extra_copies_by_kind": {
+      "different file, different content": 44,
+      "same file, identical content": 88
+    },
+    "fields_that_differ_between_copies": {
+      "event_time": 44,
+      "session_id": 44,
+      "customer_id": 34,
+      "product_id": 44,
+      "category": 38,
+      "event_type": 31,
+      "unit_price": 44,
+      "city": 38,
+      "device": 23,
+      "quantity": 2,
+      "currency": 1
+    }
+  },
+  "sessions_customers_places": {
+    "blank_session_ids": 55,
+    "sessions_with_spelling": {
+      "purchase": 293,
+      "checkout": 53
+    },
+    "of_those_sessions_with_an_add_to_cart": {
+      "purchase": 291,
+      "checkout": 53
+    },
+    "blank_customer_ids": 5172,
+    "customer_ids_total": 12166,
+    "cities": [
+      [
+        "Accra",
+        2267
+      ],
+      [
+        "Cape Coast",
+        1341
+      ],
+      [
+        "Tema",
+        1328
+      ],
+      [
+        "Lagos",
+        1258
+      ],
+      [
+        "Ho",
+        1232
+      ],
+      [
+        "Takoradi",
+        1223
+      ],
+      [
+        "Kumasi",
+        1182
+      ],
+      [
+        "Tamale",
+        1141
+      ],
+      [
+        "Sunyani",
+        1140
+      ],
+      [
+        "Tema, Greater Accra",
+        5
+      ],
+      [
+        "Ho, Greater Accra",
+        4
+      ],
+      [
+        "Accra, Greater Accra",
+        3
+      ],
+      [
+        "Sunyani, Greater Accra",
+        3
+      ],
+      [
+        "Lagos, Greater Accra",
+        3
+      ],
+      [
+        "Takoradi, Greater Accra",
+        3
+      ]
+    ],
+    "cities_with_a_comma": 24,
+    "devices": {
+      "ios": 1886,
+      "desktop": 2001,
+      "mobile_web": 2074,
+      "android": 6179
+    }
+  },
+  "volume": {
+    "landing_span_seconds": 460.3,
+    "data_rows_per_second": 26.43,
+    "purchase_rows": 350,
+    "purchase_rows_per_day_at_this_rate": 65703
+  }
+}

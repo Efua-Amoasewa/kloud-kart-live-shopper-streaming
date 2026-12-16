@@ -1,0 +1,50 @@
+{
+  "run_id": "20261216T091539Z",
+  "checked_at": "2026-12-16 09:15:39.393822+00:00",
+  "checks": {
+    "every_landed_file_ingested": true,
+    "file_line_counts_agree": true,
+    "every_line_in_exactly_one_place": true,
+    "no_event_id_stored_twice": true,
+    "scoreboard_equals_fresh_count": true,
+    "every_duplicate_points_at_a_stored_event": true
+  },
+  "all_passed": true,
+  "files": {
+    "files_landed": 798,
+    "data_lines_landed": 82865,
+    "files_ingested": 798,
+    "files_in_flight": 0,
+    "files_not_ingested": [],
+    "files_not_ingested_count": 0,
+    "files_with_line_count_mismatch": [],
+    "files_with_line_count_mismatch_count": 0,
+    "files_with_unaccounted_lines": [],
+    "files_with_unaccounted_lines_count": 0,
+    "ingested_files_no_longer_in_landing": []
+  },
+  "totals": {
+    "events": 62618,
+    "duplicates": 19381,
+    "quarantined": 866,
+    "scoreboard_events": "62618"
+  },
+  "scoreboard_cells_that_differ": 0,
+  "event_ids_stored_twice": 0,
+  "purchases_per_day_utc": [
+    {
+      "day_utc": "2026-12-15",
+      "purchases": 7,
+      "units": 11,
+      "revenue_ghs_known_prices": "9033.07",
+      "purchases_without_price": 0
+    },
+    {
+      "day_utc": "2026-12-16",
+      "purchases": 1829,
+      "units": 2525,
+      "revenue_ghs_known_prices": "3815571.85",
+      "purchases_without_price": 8
+    }
+  ]
+}
