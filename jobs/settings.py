@@ -21,6 +21,10 @@ RUN_LOG_DIR = os.path.join(JOBS_DIR, "..", "evidence", "run_logs")
 # a change the checkpoint cannot absorb gets a new folder (runbook.md).
 STREAM_NAME = "shopper_events"
 STREAM_CHECKPOINT = os.path.join(CHECKPOINT_DIR, f"{STREAM_NAME}_v1")
+# Creating this file asks the running job to stop cleanly (runbook.md).
+STOP_FILE = os.path.join(CHECKPOINT_DIR, f"STOP_{STREAM_NAME}")
+# How often the job looks for the stop file while the query runs.
+STOP_FILE_CHECK_SECONDS = 5
 
 # Only files the storefront finished writing. The generator writes
 # ".<name>.partial" first and renames it; Spark skips names starting with ".".

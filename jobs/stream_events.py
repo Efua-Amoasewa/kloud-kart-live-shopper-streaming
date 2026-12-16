@@ -11,7 +11,8 @@ Run inside the Spark container:
     spark-submit /opt/kloudkart/jobs/stream_events.py --available-now
                                     # processes what has landed, then stops
 
-Stop it with Ctrl-C (or `docker compose exec spark pkill -f stream_events.py`).
+Stop it cleanly by creating the stop file (runbook.md, "Stop the job"):
+    docker compose exec spark touch /opt/kloudkart/checkpoints/STOP_shopper_events
 Restarting it resumes from the checkpoint; see runbook.md.
 """
 
@@ -116,6 +117,18 @@ def oldest_file_latency(file_rows: list, result: dict):
     return round((result["committed_at"] - earliest_landing_utc).total_seconds(), 3)
 
 
+def wait_until_stopped(query, log: runlog.RunLog) -> None:
+    """Run until the query ends by itself or someone creates the stop file.
+    A stop mid-batch is safe: the batch's transaction never commits and Spark
+    runs it again on restart."""
+    while not query.awaitTermination(settings.STOP_FILE_CHECK_SECONDS):
+        if os.path.exists(settings.STOP_FILE):
+            log.write("stop_requested", stop_file=settings.STOP_FILE)
+            query.stop()
+            os.remove(settings.STOP_FILE)
+            return
+
+
 def run(available_now: bool, quiet: bool) -> None:
     log = runlog.RunLog("stream_events", settings.RUN_LOG_DIR, quiet=quiet,
                         extra={"checkpoint": settings.STREAM_CHECKPOINT,
@@ -132,6 +145,9 @@ def run(available_now: bool, quiet: bool) -> None:
         with log.stage("start_spark"):
             spark = build_spark()
             log.write("spark_version", version=spark.version)
+        if os.path.exists(settings.STOP_FILE):
+            os.remove(settings.STOP_FILE)
+            log.write("stale_stop_file_removed", stop_file=settings.STOP_FILE)
         with log.stage("start_query"):
             writer = BatchWriter(spark, connection, catalogue, log)
             stream_writer = (parse_events.read_landed_files(spark, settings.LANDING_DIR)
@@ -145,7 +161,7 @@ def run(available_now: bool, quiet: bool) -> None:
                 stream_writer = stream_writer.trigger(processingTime=settings.TRIGGER_INTERVAL)
             query = stream_writer.start()
             log.write("query_started", query_id=str(query.id), run_id=str(query.runId))
-        query.awaitTermination()
+        wait_until_stopped(query, log)
         log.write("run_finished", status="stopped")
     except KeyboardInterrupt:
         log.write("run_finished", status="interrupted")
