@@ -1,0 +1,3 @@
+scenario,files,lines,median_s,p95_s,worst_s,over_30_s
+flash sale, 10 min, double traffic,200,35428,3.68,5.91,15.55,0
+(1 row)
