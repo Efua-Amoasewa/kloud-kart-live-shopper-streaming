@@ -79,7 +79,7 @@ can only count what was stored. Neither depends on Spark remembering anything.
   * It is an index PostgreSQL maintains on every insert. The measured cost is in ADR-001: 0.02 s for a normal batch.
 - **What it costs the client if I am wrong:**
   * If the storefront ever reused an id for a **different** event, that event would not be counted. The pipeline does not drop it silently: it is recorded as `different_content` and the reconciliation reports the count.
-  * In a single feed that count was 0. It was non-zero only when the simulator was re-run into the same database (F-11), which a reset prevents.
+  * In a single feed that count was 0. It was non-zero when the simulator was re-run into the same database (F-11), which a reset prevents. It was also non-zero for 33 of 3,677,073 load-test lines: re-sends whose original row had been cut short, so they had no complete twin to match (F-03).
 - **What would make me revisit this:**
   * `id_collisions_not_counted` above 0 on the real feed.
   * The index growing large enough to slow inserts (at tripled volume, about 6.7 million rows a day). That would call for monthly partitions of `shopper_events`.

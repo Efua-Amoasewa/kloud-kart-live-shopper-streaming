@@ -71,7 +71,7 @@ environment (`PG*` variables set from `.env`).
 ## Consequences
 
 - **What this buys:**
-  * A batch is all or nothing. In the pause rehearsal and the kill drills, nothing half-written was ever visible.
+  * A batch is all or nothing. In the pause rehearsal and the Drill 1 kill rehearsal, nothing half-written was ever visible: the killed batch re-ran and found 0 of its events already stored.
   * Writes are cheap. Measured on 2 CPUs / 4 GB (`evidence/run_logs/20261216T084817Z-stream_events.jsonl`): the database step of a normal batch took a median of 0.021 s (292 batches, slowest 0.119 s).
   * Rebuilding from 798 landed files ran in batches of 15,639 to 35,074 lines. Their database step took 0.47-1.49 s (`20261216T091615Z` and `20261216T091850Z` logs). The time a file waits goes on the trigger and on Spark's own work, not on PostgreSQL (`latency_report.md`).
 - **What this costs:**
