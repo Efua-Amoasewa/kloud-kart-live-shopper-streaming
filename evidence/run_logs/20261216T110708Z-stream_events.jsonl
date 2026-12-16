@@ -17,3 +17,5 @@
 {"at": "2026-12-16T11:07:59.529+00:00", "run_id": "20261216T110708Z", "job": "stream_events", "entry": "stage_done", "stage": "classify", "seconds": 1.808, "batch_id": 2}
 {"at": "2026-12-16T11:07:59.730+00:00", "run_id": "20261216T110708Z", "job": "stream_events", "entry": "stage_done", "stage": "write_postgres", "seconds": 0.149, "batch_id": 2}
 {"at": "2026-12-16T11:07:59.734+00:00", "run_id": "20261216T110708Z", "job": "stream_events", "entry": "batch_committed", "batch_id": 2, "query_id": "224ad277-6d38-49e3-9b74-8a3153e671cb", "oldest_file_seconds_to_queryable": 29.794, "skipped": false, "files": 24, "data_lines": 1896, "events_inserted": 1867, "duplicates": 13, "quarantined": 16}
+{"at": "2026-12-16T11:11:31.826+00:00", "run_id": "20261216T110708Z", "job": "stream_events", "entry": "stop_requested", "stop_file": "/opt/kloudkart/checkpoints/STOP_shopper_events"}
+{"at": "2026-12-16T11:11:31.859+00:00", "run_id": "20261216T110708Z", "job": "stream_events", "entry": "run_finished", "status": "stopped"}

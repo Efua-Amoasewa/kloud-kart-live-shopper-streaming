@@ -1,0 +1,9 @@
+stop requested at 2026-12-16T11:15:52.725Z
+job stopped at 2026-12-16T11:16:02.779Z
+               query_id               | last_batch |          last_commit          | events 
+--------------------------------------+------------+-------------------------------+--------
+ 08b0f0f4-7d64-4a10-ad52-fe761a67f9c6 |         45 | 2026-12-16 11:15:50.737445+00 |   5891
+(1 row)
+
+scoreboard by device rebuilt at 2026-12-16T11:16:08.715Z
+job started on the new code at 2026-12-16T11:16:16.427Z

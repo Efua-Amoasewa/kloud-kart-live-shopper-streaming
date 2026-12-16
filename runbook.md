@@ -133,29 +133,38 @@ problem does not flood the inbox.
 A change to how the scoreboard is aggregated (another window, another
 grouping, a distinct count). The scoreboard is not kept in Spark's memory:
 it is a database table built from `live.shopper_events`, which keeps every
-field of every event. So the new scoreboard can always be rebuilt exactly
-from what is already stored.
+field of every event. So the new scoreboard can always be built exactly
+from what is already stored, history included.
 
-1. **Write the new version** next to the old one:
-   * a new table in a new file `jobs/sql/00N_<name>.sql`, created with `CREATE TABLE IF NOT EXISTS`;
-   * the job's scoreboard statement (`jobs/postgres_sink.py`) changed to maintain the new table.
-2. **Stop the job cleanly** (stop file). Everything committed is now in `live.shopper_events`, and nothing is in flight.
-3. **Fill the new table from the stored events, in one transaction.** That
-   covers the history for the day so far, and every earlier day. The old
-   table stays as it was at the stop, for comparison.
-4. **Decide about the checkpoint.** The checkpoint only records which files
-   have been read. It holds no counts.
-   * If only the SQL changed, **keep the checkpoint**: the job resumes at the next file.
-   * If Spark refuses the old checkpoint (the query itself changed), **start a new checkpoint folder**:
-     change `STREAM_CHECKPOINT` in `jobs/settings.py` to `..._v2`. Spark then re-reads every landed
-     file. That is safe: every line is already recorded, so nothing is inserted or counted again.
-     **Keep the old checkpoint folder** until step 6 passes.
-5. **Start the job.**
+**Rehearsed on 2026-12-16** with "the scoreboard per category *and device*"
+(commit `52138f7`; record in `evidence/drill2_rehearsal/`). Use it as the
+worked example.
+
+1. **Write the new version next to the old one.** Never edit the old table.
+   * A new SQL file `jobs/sql/00N_<name>.sql` with `CREATE TABLE IF NOT EXISTS` (example: `004_scoreboard_by_device.sql`).
+   * In `jobs/postgres_sink.py`, a new step in the insert statement that adds the **inserted** rows to the new table (example: `scored_by_device`).
+   * A fill statement in `jobs/rebuild_scoreboard.py` (example: `by_device`).
+   * A check in `jobs/reconcile_feed.py` that the new table equals a fresh count.
+   * In `jobs/settings.py`, raise the checkpoint version (`STREAM_CHECKPOINT` from `..._v1` to `..._v2`).
+   * Commit it. The running job is not affected until it restarts.
+2. **Warn the on-call inbox.** The switch takes about a minute and the freshness alert will fire. In the rehearsal: 16 files landed during the switch, 6 waited over 30 s (worst 47.5 s), and the alert fired and cleared.
+3. **Stop the job cleanly** (stop file). Note the last committed batch:
+   ```
+   docker compose exec db psql -U kloudkart -d kloudkart -c "SELECT query_id, max(batch_id), max(committed_at), sum(events_inserted) FROM live.stream_batches GROUP BY query_id;"
+   ```
+4. **Fill the new scoreboard from the stored events, in one transaction.** This gives the history for the day so far, and every earlier day. It refuses to run while the job is running:
+   ```
+   docker compose exec spark python3 /opt/kloudkart/jobs/rebuild_scoreboard.py --scoreboard by_device
+   ```
+   Its record (`evidence/drill2_rehearsal/*-rebuild_*.json`) must show the new table's total equal to the stored events and to the old scoreboard's total. In the rehearsal: 5,891 = 5,891 = 5,891.
+5. **Start the job.** It uses the new checkpoint folder, so Spark re-reads every landed file. That is safe: every line already recorded is skipped by the database's keys. Only files that landed during the switch add anything. In the rehearsal the first batch re-read 88 files and inserted only the 972 events that had landed while the job was stopped.
+   **Keep the old checkpoint folder** (`shopper_events_v1`) until step 6 passes; it is the way back.
 6. **Prove the switch-over.**
-   * Reconcile (Drill 1, step 4).
-   * The new table must equal a fresh count of `live.shopper_events`.
-   * The new table's total at the stop must equal the old table's total.
-   Only then point the views Nana's analyst uses at the new table (`CREATE OR REPLACE VIEW`).
+   * Run the reconciliation. It must pass, including `device_scoreboard_equals_fresh_count` (the new table equals a fresh count of every stored event) and `no_event_id_stored_twice`.
+   * Both scoreboards' totals must equal the stored events.
+   Only then point any views or reports at the new table.
+
+To go back: stop the job, set `STREAM_CHECKPOINT` to the old folder, start it. The old scoreboard kept counting throughout, so nothing needs rebuilding.
 
 ## Checkpoints: when it is safe to delete one
 

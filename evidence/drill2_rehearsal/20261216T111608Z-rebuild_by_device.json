@@ -1,0 +1,19 @@
+{
+  "run_id": "20261216T111608Z",
+  "scoreboard": "by_device",
+  "table": "live.scoreboard_device_minute",
+  "before": {
+    "stored_events": 5891,
+    "scoreboard_by_category_total": "5891",
+    "scoreboard_by_device_total": "0",
+    "last_committed_batch": 45,
+    "last_commit": "2026-12-16 11:15:50.737445+00:00"
+  },
+  "after": {
+    "stored_events": 5891,
+    "scoreboard_by_category_total": "5891",
+    "scoreboard_by_device_total": "5891",
+    "last_committed_batch": 45,
+    "last_commit": "2026-12-16 11:15:50.737445+00:00"
+  }
+}
