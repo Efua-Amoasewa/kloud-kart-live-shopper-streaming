@@ -71,6 +71,9 @@ can only count what was stored. Neither depends on Spark remembering anything.
   * Re-uploads, repeats and re-runs are harmless, and a lost or replaced checkpoint is safe for correctness (it only costs time).
   * The rehearsed re-upload sent 199 files (15,899 lines) a second time. Every stored total and every scoreboard figure was unchanged (`evidence/replay/scoreboard_before_replay.csv` and `scoreboard_after_replay.csv`).
   * Every repeat is still inspectable in `live.duplicate_events`, with the reason it was not counted.
+  * The rule was tested by tracing every repeated line of the official run through it, and that trace found one gap.
+    A re-send whose old id had first appeared on a **quarantined** line found no stored event to collide with, and was counted: one view in 31,538 lines.
+    The write now treats a copy of another row under an id already seen in quarantine as a re-send (data_findings F-03), and the re-processed run reconciles.
 - **What this costs:**
   * The database holds every event_id ever seen, in the primary key's index. At today's rate that is about 2.2 million rows a day (26 a second for 86,400 seconds).
   * It is an index PostgreSQL maintains on every insert. The measured cost is in ADR-001: 0.02 s for a normal batch.

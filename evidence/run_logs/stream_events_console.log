@@ -208,3 +208,196 @@ Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
 26/12/16 09:51:11 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 6337 milliseconds
 26/12/16 09:54:48 WARN DAGScheduler: Failed to cancel job group 28c134e6-9318-4e58-914a-2c01fffab935. Cannot find active jobs for it.
 26/12/16 09:54:49 WARN DAGScheduler: Failed to cancel job group 28c134e6-9318-4e58-914a-2c01fffab935. Cannot find active jobs for it.
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 10:29:14 INFO SparkContext: Running Spark version 4.1.3
+26/12/16 10:29:14 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:29:14 INFO SparkContext: Java version 17.0.19+10
+26/12/16 10:29:14 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/16 10:29:14 INFO ResourceUtils: ==============================================================
+26/12/16 10:29:14 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 10:29:14 INFO ResourceUtils: ==============================================================
+26/12/16 10:29:14 INFO SparkContext: Submitted application: kloudkart-live-shopper-events
+26/12/16 10:29:14 INFO SecurityManager: Changing view acls to: spark
+26/12/16 10:29:14 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 10:29:14 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 10:29:14 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 10:29:14 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:29:15 INFO Utils: Successfully started service 'sparkDriver' on port 37389.
+26/12/16 10:29:15 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 10:29:15 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 10:29:15 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 10:29:15 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 10:29:15 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 10:29:15 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-1f239d81-2930-4f02-93e4-6d9f30126a7b
+26/12/16 10:29:15 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 10:29:15 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 10:29:15 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 10:29:15 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 10:29:15 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 10:29:15 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 10:29:15 INFO SecurityManager: Changing view acls to: spark
+26/12/16 10:29:15 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 10:29:15 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 10:29:15 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 10:29:15 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:29:15 INFO Executor: Starting executor ID driver on host 8e731bf32577
+26/12/16 10:29:15 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:29:15 INFO Executor: Java version 17.0.19+10
+26/12/16 10:29:15 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 10:29:15 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@48abf940 for default.
+26/12/16 10:29:15 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 36651.
+26/12/16 10:29:15 INFO NettyBlockTransferService: Server created on 8e731bf32577:36651
+26/12/16 10:29:15 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 10:29:15 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 8e731bf32577, 36651, None)
+26/12/16 10:29:15 INFO BlockManagerMasterEndpoint: Registering block manager 8e731bf32577:36651 with 1048.8 MiB RAM, BlockManagerId(driver, 8e731bf32577, 36651, None)
+26/12/16 10:29:15 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 8e731bf32577, 36651, None)
+26/12/16 10:29:15 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 8e731bf32577, 36651, None)
+26/12/16 10:29:20 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/16 10:29:48 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 8688 milliseconds
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 10:38:52 INFO SparkContext: Running Spark version 4.1.3
+26/12/16 10:38:52 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:38:52 INFO SparkContext: Java version 17.0.19+10
+26/12/16 10:38:53 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/16 10:38:53 INFO ResourceUtils: ==============================================================
+26/12/16 10:38:53 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 10:38:53 INFO ResourceUtils: ==============================================================
+26/12/16 10:38:53 INFO SparkContext: Submitted application: kloudkart-live-shopper-events
+26/12/16 10:38:53 INFO SecurityManager: Changing view acls to: spark
+26/12/16 10:38:53 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 10:38:53 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 10:38:53 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 10:38:53 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:38:53 INFO Utils: Successfully started service 'sparkDriver' on port 37265.
+26/12/16 10:38:53 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 10:38:53 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 10:38:53 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 10:38:53 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 10:38:53 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 10:38:53 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-95d77c55-cacf-4440-b1f4-07f286159d69
+26/12/16 10:38:53 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 10:38:53 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 10:38:54 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 10:38:54 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 10:38:54 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 10:38:54 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 10:38:54 INFO SecurityManager: Changing view acls to: spark
+26/12/16 10:38:54 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 10:38:54 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 10:38:54 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 10:38:54 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:38:54 INFO Executor: Starting executor ID driver on host 8e731bf32577
+26/12/16 10:38:54 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:38:54 INFO Executor: Java version 17.0.19+10
+26/12/16 10:38:54 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 10:38:54 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@5505525f for default.
+26/12/16 10:38:54 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 35057.
+26/12/16 10:38:54 INFO NettyBlockTransferService: Server created on 8e731bf32577:35057
+26/12/16 10:38:54 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 10:38:54 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 8e731bf32577, 35057, None)
+26/12/16 10:38:54 INFO BlockManagerMasterEndpoint: Registering block manager 8e731bf32577:35057 with 1048.8 MiB RAM, BlockManagerId(driver, 8e731bf32577, 35057, None)
+26/12/16 10:38:54 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 8e731bf32577, 35057, None)
+26/12/16 10:38:54 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 8e731bf32577, 35057, None)
+26/12/16 10:38:59 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/16 10:39:11 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 11169 milliseconds
+26/12/16 10:54:50 WARN DAGScheduler: Failed to cancel job group ea169a1b-c72a-4a91-91d8-a0fdcd006391. Cannot find active jobs for it.
+26/12/16 10:54:50 WARN DAGScheduler: Failed to cancel job group ea169a1b-c72a-4a91-91d8-a0fdcd006391. Cannot find active jobs for it.
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 10:55:03 INFO SparkContext: Running Spark version 4.1.3
+26/12/16 10:55:03 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:55:03 INFO SparkContext: Java version 17.0.19+10
+26/12/16 10:55:03 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/16 10:55:03 INFO ResourceUtils: ==============================================================
+26/12/16 10:55:03 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 10:55:03 INFO ResourceUtils: ==============================================================
+26/12/16 10:55:03 INFO SparkContext: Submitted application: kloudkart-live-shopper-events
+26/12/16 10:55:03 INFO SecurityManager: Changing view acls to: spark
+26/12/16 10:55:03 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 10:55:03 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 10:55:03 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 10:55:03 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:55:03 INFO Utils: Successfully started service 'sparkDriver' on port 41233.
+26/12/16 10:55:03 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 10:55:03 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 10:55:03 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 10:55:03 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 10:55:03 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 10:55:04 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-a86754af-52e7-48dd-8998-87eb123a065a
+26/12/16 10:55:04 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 10:55:04 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 10:55:04 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 10:55:04 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 10:55:04 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 10:55:04 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 10:55:04 INFO SecurityManager: Changing view acls to: spark
+26/12/16 10:55:04 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 10:55:04 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 10:55:04 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 10:55:04 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 10:55:04 INFO Executor: Starting executor ID driver on host 8e731bf32577
+26/12/16 10:55:04 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 10:55:04 INFO Executor: Java version 17.0.19+10
+26/12/16 10:55:04 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 10:55:04 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@48abf940 for default.
+26/12/16 10:55:04 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 38123.
+26/12/16 10:55:04 INFO NettyBlockTransferService: Server created on 8e731bf32577:38123
+26/12/16 10:55:04 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 10:55:04 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 8e731bf32577, 38123, None)
+26/12/16 10:55:04 INFO BlockManagerMasterEndpoint: Registering block manager 8e731bf32577:38123 with 1048.8 MiB RAM, BlockManagerId(driver, 8e731bf32577, 38123, None)
+26/12/16 10:55:04 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 8e731bf32577, 38123, None)
+26/12/16 10:55:04 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 8e731bf32577, 38123, None)
+26/12/16 10:55:09 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/16 10:55:46 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 11993 milliseconds
+26/12/16 11:06:54 WARN DAGScheduler: Failed to cancel job group 7517b0bb-b92b-432c-b31d-8799e9d30c6a. Cannot find active jobs for it.
+26/12/16 11:06:54 WARN DAGScheduler: Failed to cancel job group 7517b0bb-b92b-432c-b31d-8799e9d30c6a. Cannot find active jobs for it.
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 11:07:08 INFO SparkContext: Running Spark version 4.1.3
+26/12/16 11:07:09 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 11:07:09 INFO SparkContext: Java version 17.0.19+10
+26/12/16 11:07:09 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/16 11:07:09 INFO ResourceUtils: ==============================================================
+26/12/16 11:07:09 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 11:07:09 INFO ResourceUtils: ==============================================================
+26/12/16 11:07:09 INFO SparkContext: Submitted application: kloudkart-live-shopper-events
+26/12/16 11:07:09 INFO SecurityManager: Changing view acls to: spark
+26/12/16 11:07:09 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 11:07:09 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 11:07:09 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 11:07:09 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 11:07:09 INFO Utils: Successfully started service 'sparkDriver' on port 43917.
+26/12/16 11:07:09 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 11:07:09 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 11:07:09 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 11:07:09 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 11:07:09 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 11:07:09 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-df0f1ddb-a551-4d10-af3d-dec8e5896b01
+26/12/16 11:07:09 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 11:07:10 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 11:07:10 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/16 11:07:10 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 11:07:10 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 11:07:10 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 11:07:10 INFO SecurityManager: Changing view acls to: spark
+26/12/16 11:07:10 INFO SecurityManager: Changing modify acls to: spark
+26/12/16 11:07:10 INFO SecurityManager: Changing view acls groups to: spark
+26/12/16 11:07:10 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/16 11:07:10 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 11:07:10 INFO Executor: Starting executor ID driver on host 8e731bf32577
+26/12/16 11:07:10 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 11:07:10 INFO Executor: Java version 17.0.19+10
+26/12/16 11:07:10 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 11:07:10 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@5505525f for default.
+26/12/16 11:07:10 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 45103.
+26/12/16 11:07:10 INFO NettyBlockTransferService: Server created on 8e731bf32577:45103
+26/12/16 11:07:10 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 11:07:10 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 8e731bf32577, 45103, None)
+26/12/16 11:07:10 INFO BlockManagerMasterEndpoint: Registering block manager 8e731bf32577:45103 with 1048.8 MiB RAM, BlockManagerId(driver, 8e731bf32577, 45103, None)
+26/12/16 11:07:10 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 8e731bf32577, 45103, None)
+26/12/16 11:07:10 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 8e731bf32577, 45103, None)
+26/12/16 11:07:16 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/16 11:07:46 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 21435 milliseconds
+26/12/16 11:07:57 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 5000 milliseconds, but spent 11070 milliseconds

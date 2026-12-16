@@ -1,0 +1,127 @@
+{
+  "run_id": "20261216T110815Z",
+  "lines_by_outcome": [
+    {
+      "outcome": "stored_event",
+      "count": 30868
+    },
+    {
+      "outcome": "duplicate",
+      "count": 328
+    },
+    {
+      "outcome": "quarantined",
+      "count": 342
+    }
+  ],
+  "quarantine_reasons": [
+    {
+      "reason": "quantity_out_of_range",
+      "count": 175
+    },
+    {
+      "reason": "unreadable_event_time",
+      "count": 89
+    },
+    {
+      "reason": "truncated_row",
+      "count": 78
+    }
+  ],
+  "duplicate_kinds": [
+    {
+      "duplicate_kind": "identical_content",
+      "count": 227
+    },
+    {
+      "duplicate_kind": "copy_of_another_row",
+      "count": 101
+    }
+  ],
+  "repairs": [
+    {
+      "repair": "event_type_spelling",
+      "count": 15201
+    },
+    {
+      "repair": "event_time_layout",
+      "count": 2200
+    },
+    {
+      "repair": "category_from_catalogue",
+      "count": 107
+    },
+    {
+      "repair": "city_suffix_removed",
+      "count": 67
+    },
+    {
+      "repair": "category_spelling",
+      "count": 44
+    }
+  ],
+  "price_issues": [
+    {
+      "coalesce": "none",
+      "count": 30313
+    },
+    {
+      "coalesce": "quoted_in_pesewas",
+      "count": 359
+    },
+    {
+      "coalesce": "unreadable",
+      "count": 109
+    },
+    {
+      "coalesce": "text_repaired",
+      "count": 87
+    }
+  ],
+  "product_issues": [
+    {
+      "coalesce": "none",
+      "count": 30652
+    },
+    {
+      "coalesce": "missing",
+      "count": 122
+    },
+    {
+      "coalesce": "not_in_catalogue",
+      "count": 94
+    }
+  ],
+  "events_by_type": [
+    {
+      "event_type": "add_to_cart",
+      "count": 4025
+    },
+    {
+      "event_type": "purchase",
+      "count": 873
+    },
+    {
+      "event_type": "view",
+      "count": 25970
+    }
+  ],
+  "late_events": [
+    {
+      "is_late": false,
+      "count": 29846
+    },
+    {
+      "is_late": true,
+      "count": 1022
+    }
+  ],
+  "purchases_and_revenue": [
+    {
+      "purchases": 873,
+      "revenue_ghs_where_price_known": "1893949.02",
+      "purchases_without_price": 6,
+      "revenue_from_pesewa_quoted_rows_after_conversion": "32616.45"
+    }
+  ]
+}

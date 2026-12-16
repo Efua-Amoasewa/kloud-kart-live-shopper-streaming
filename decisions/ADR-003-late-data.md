@@ -7,13 +7,13 @@
 ## Context
 
 Events reach the folder later than they happened, and by very different
-amounts. Measured on the normal 20-minute run (31,449 rows with a readable
-time; `evidence/diagnosis/20261216T090314Z-feed_profile.json`):
+amounts. Measured on the official normal 20-minute run (31,449 rows with a
+readable time; `evidence/diagnosis/20261216T105005Z-feed_profile.json`):
 
 | Late by (landing minus event time) | Rows | Arrived by then |
 |---|---|---|
-| 0-30 s | 29,998 | 95.39% |
-| 30 s-2 min | 353 | 96.51% |
+| 0-30 s | 30,000 | 95.39% |
+| 30 s-2 min | 351 | 96.51% |
 | 2-30 min | 967 | 99.58% |
 | 30 min-2 h | 0 | 99.58% |
 | 2-30 h | 128 | 99.99% |
