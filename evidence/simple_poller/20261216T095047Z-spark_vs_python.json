@@ -1,0 +1,32 @@
+{
+  "run_id": "20261216T095047Z",
+  "lines_compared": 1916736,
+  "stored_events_compared_column_by_column": 1858534,
+  "columns_compared": [
+    "event_id",
+    "event_time",
+    "session_id",
+    "customer_id",
+    "product_id",
+    "product_issue",
+    "category",
+    "event_type",
+    "quantity",
+    "unit_price_ghs",
+    "price_issue",
+    "device",
+    "city",
+    "ab_variant",
+    "is_late",
+    "repairs",
+    "source_file",
+    "source_line",
+    "landed_at",
+    "row_fingerprint"
+  ],
+  "outcome_mismatches": 0,
+  "outcome_mismatch_examples": [],
+  "column_mismatches": {},
+  "column_mismatch_examples": {},
+  "implementations_agree": true
+}
