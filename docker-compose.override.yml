@@ -1,0 +1,11 @@
+# docker-compose.override.yml -- the one addition to the provided stack.
+#
+# Docker Compose merges this file into docker-compose.yml automatically. It
+# adds a single folder mount so the jobs' run logs land in this repository
+# (evidence/), where they can be committed as proof. It changes nothing else:
+# same images, same CPU and memory limits, no passwords.
+
+services:
+  spark:
+    volumes:
+      - ./evidence:/opt/kloudkart/evidence
