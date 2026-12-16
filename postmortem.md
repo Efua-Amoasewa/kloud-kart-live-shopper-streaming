@@ -4,6 +4,7 @@
 - **Written:** 2026-12-16, the same day
 - **Author:** Esther Efua Acquandoh (data engineer)
 - **Status:** Resolved. No data lost, nothing counted twice.
+- **Measured on:** one laptop (Intel i7-10510U); the streaming job pinned to 2 CPUs and 4 GB, as in every figure below.
 
 > This is the rehearsal of Drill 1, run on the official 20-minute feed
 > before the instructor's live drill. The job was killed with `kill -9` at a
@@ -62,7 +63,7 @@ kill), the run log after the restart, the freshness monitor's log, and
 ## Effect on Nana's numbers
 
 - **Behind, never wrong.** From 10:37:41 to 10:39:15 (93.5 s), 32 files
-  (2,291 lines) waited to become queryable. The longest wait was 94.3 s
+  (2,291 lines) waited to become queryable. The longest wait was 94.35 s
   (`events_000161`), against the 30 s bar.
 - **Nothing lost, nothing doubled.** Batch 96 was re-run with exactly the
   files Spark had recorded for it (`evidence/official_run/drill1_checkpoint_batch_96.txt`).

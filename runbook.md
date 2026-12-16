@@ -82,6 +82,7 @@ Run these three checks. Healthy means all three are true.
 | Process running, last commit minutes old, **feed still sending** | Stuck | Open the Spark UI at http://localhost:4040. If no batch is active or one has run for minutes, stop forcibly and start again |
 | Process running, last commit minutes old, **feed silent** | Healthy, nothing to do | Check that the storefront is sending (the landing folder's newest file) |
 | No process | Dead | Start the job. It catches up by itself (a backlog of 800 files took about a minute) |
+| The job's log ends with `stage_failed` after the machine slept or the job was frozen for over ~10 minutes | Spark stopped itself: its internal worker gives up after 60 missed heartbeats | Start the job. In the regression run a 16.5-minute freeze ended this way; a restart resumed the unfinished batch and reconciled cleanly (`evidence/regression_run/reminder_test.txt`) |
 
 The job's own log is `evidence/run_logs/<time>-stream_events.jsonl`, one line per
 stage, per batch committed (with `oldest_file_seconds_to_queryable`) and per error.
@@ -103,9 +104,21 @@ scoreboard's numbers are still **correct**; they are only **behind**.
    lost connection once and otherwise stops. Start the job again after the
    database is healthy.
 
-The alert mails once when it fires, once every 15 minutes while it stays
-stale, and once when it clears (after 30 s of healthy checks). One long
-problem does not flood the inbox.
+### How the alert is set, and why
+
+| Setting | Value | Why |
+|---|---|---|
+| Fires when | a landed file's rows are still not queryable after 30 s | The brief's bar. In normal running the worst file took 9.7 s (15.6 s in the flash sale, the job's warm-up), so 30 s does not trip by accident |
+| Checks | every 10 s | An alert goes out at most ~40 s after a file lands; one folder listing and one query cost milliseconds |
+| Clears | after 3 healthy checks in a row (30 s) | A backlog hovering around the bar does not send fire/clear/fire |
+| Repeats | a reminder every 15 minutes while still stale | A two-hour flash-sale problem sends 1 alert, 7 reminders and 1 all-clear, not 720 emails. In the overload test (6 minutes stale) it sent exactly one alert and one all-clear |
+| Database unreachable | also alerts | Freshness cannot be confirmed, and nobody can read new numbers either |
+| Who acts | the on-call data engineer (the `data-on-call` inbox) | They own the first response above. During a promotion, Nana's operations lead is told when it fires (follow-up: deliver it to a phone, `postmortem.md`) |
+
+Shown working:
+
+- firing and clearing on the paused job, the Drill 1 kill and the overload (`evidence/alerts/`, the monitor's run logs);
+- the 15-minute reminder in the regression run: FIRING at 12:59:46, STILL STALE at 13:14:48, CLEARED at 13:20:29 (`evidence/regression_run/mailpit_regression_run.json`).
 
 ## Drill 1: the job died mid-batch
 
@@ -119,9 +132,9 @@ problem does not flood the inbox.
    It must end with `status=passed`. It checks every landed file line by
    line against the database, and the scoreboard against a fresh count of
    the stored events. The result is saved in `evidence/reconciliation/`.
-5. **What was in flight.** The last line of the job's run log before the
-   kill shows the last committed batch. The batch after it was running and
-   did not commit. Spark's checkpoint already listed its files, so on
+5. **What was in flight.** The job's run log ends with `batch_started` for
+   the batch that was running; the `batch_committed` line before it is the
+   last batch that committed. The running batch did not commit. Spark's checkpoint already listed its files, so on
    restart Spark ran that batch again with exactly the same files. Confirm
    it with:
    ```
@@ -172,7 +185,7 @@ To go back: stop the job, set `STREAM_CHECKPOINT` to the old folder, start it. T
 |---|---|---|
 | The job is running | **No, never** | Spark is writing to it; a half-deleted checkpoint can corrupt it |
 | Job stopped, you want a clean re-read | Yes, but slow | Correctness does not depend on it (the database keys block every duplicate), but the job re-reads every landed file before new files become queryable. 798 files took about a minute; a day of files (~28,000) would take much longer and break freshness meanwhile |
-| Spark refuses the checkpoint after a code change | Do not delete; **start a new folder** (Drill 2, step 4) | Keep the old one until the switch-over is proven |
+| Spark refuses the checkpoint after a code change | Do not delete; **start a new folder** (Drill 2, steps 1 and 5) | Keep the old one until the switch-over is proven |
 | The checkpoint is corrupt (Spark fails at start reading it) | Yes, after moving it aside | Rename it, start the job; it re-reads the landing folder and the database ignores everything already recorded |
 
 ## A re-upload happened (files re-sent under new names)
@@ -180,7 +193,7 @@ To go back: stop the job, set `STREAM_CHECKPOINT` to the old folder, start it. T
 Nothing to do. Every re-sent event is recorded in `live.duplicate_events` as
 `identical_content` and is not counted. To confirm, run the reconciliation
 and look at the scoreboard: its totals do not move. In the rehearsal, 199
-re-sent files (15,899 lines) left every total unchanged (`evidence/replay/`).
+re-sent files (15,981 lines) left every total unchanged (`evidence/official_run/`).
 
 ## Reconciliation report: how to read it
 
@@ -192,7 +205,7 @@ Each check is named, so a failure says what is wrong:
 | `every_landed_file_ingested` | Files have waited more than 30 s: the job is stopped, stuck or behind. See "Is it healthy?" |
 | `file_line_counts_agree` | A file changed after it was read, or was read while half-written. Escalate to the data engineer with the file names in the report. Do not edit tables by hand: the scoreboard would no longer match the events |
 | `every_line_in_exactly_one_place` | A bug: escalate to the data engineer with the file names in the report |
-| `scoreboard_equals_fresh_count` | A bug: escalate; the scoreboard can be rebuilt from `live.shopper_events` (Drill 2, step 3) |
+| `scoreboard_equals_fresh_count` | A bug: escalate; the scoreboard can be rebuilt from `live.shopper_events` (Drill 2, step 4) |
 
 `id_collisions_not_counted` should be **0** on a real feed. If it is not,
 the storefront is giving two different events the same id. Those events are

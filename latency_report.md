@@ -14,7 +14,7 @@ file, so the report gives the median, the 95th percentile and the worst file.
   * PostgreSQL 16.16 runs in its own container (no limit set by the bundle).
   * The feed simulator runs in its own container with the same 2-CPU / 4 GB limits, so it never takes the job's CPUs.
   * Every run log records the CPU model, the container's CPU and memory limits and the Python version (`evidence/run_logs/`).
-- **What was timed, from which event to which:**
+- **What was timed, from which event to which event:**
   * From the moment the file **landed**: its modification time, set as the simulator finishes writing it, just before it renames the file into place.
   * To the moment its rows were **visible to queries**: the commit time of the database transaction that stored them, read from the database clock in the same transaction (`live.file_freshness`).
   * Both clocks are the same machine's clock (one WSL2 kernel).
@@ -41,9 +41,9 @@ Every scenario below ran on the Spark job at the settings in
 | Re-upload of the afternoon during that run (200 re-sent files, plus the last normal file the query also caught) | 1 run, 201 files | 3.40 s | 5.59 s | 5.98 s | **Yes** |
 | Flash sale (double traffic, ~59 events/s), official run on a fresh state | 1 run, 200 files | 3.68 s | 5.91 s | 15.55 s | **Yes**: the worst is the first file after the job's start, Spark's warm-up included |
 | Same flash sale, checked by the outside probe | 1 run, 200 files | 3.67 s | 5.91 s | 15.6 s | **Yes** |
-| Drill 1 rehearsal: job killed mid-batch, restarted from the runbook | 1 run, the 33 files that landed during the outage | 50.02 s | 91.66 s | 94.35 s | **No**, as expected: the job was down from the kill until the runbook restart 67 s later. The alert fired 31 s after the kill (postmortem.md) |
-| Drill 2 rehearsal: planned switch to a new scoreboard and a new checkpoint | 1 run, the 16 files that landed during the switch | n/a | n/a | 47.5 s | **No** for 6 of the 16, as expected during a planned stop of about 50 s. The alert fired and cleared (`evidence/drill2_rehearsal/`) |
-| Load test, Spark: highest rate held | 3 min at 2,560 events/s | 8.96 s | 14.57 s | 18.38 s | **Yes**; broke at 5,120 (below) |
+| Drill 1 rehearsal: job killed mid-batch, restarted from the runbook | 1 run, the 33 files that landed between the last commit before the kill and the moment the job was fresh again (32 of them waited for the restart) | 50.02 s | 91.66 s | 94.35 s | **No**, as expected: the job was down from the kill until the runbook restart 67 s later. The alert fired 31 s after the kill (postmortem.md) |
+| Drill 2 rehearsal: planned switch to a new scoreboard and a new checkpoint | 1 run, the 16 files that landed during the switch | 24.95 s | 45.25 s | 47.51 s | **No** for 6 of the 16, as expected during a planned stop of about 50 s. The alert fired and cleared (`evidence/drill2_rehearsal/`) |
+| Load test, Spark: highest rate held (2,560 events/s) | 1 run (a 3-minute step), 5,715 files | 8.96 s | 14.57 s | 18.38 s | **Yes**; broke at 5,120 (below) |
 
 Sources:
 
@@ -58,7 +58,8 @@ alert is what covers that.
 
 The outside probe and the pipeline's own timing agree to within half a
 second at the median and at p95. On the flash sale, where both measured the
-same 200 files, they match to 0.02 s. The self-reported numbers can be trusted.
+same 200 files, the median and p95 match to 0.02 s and the worst to 0.05 s. The
+self-reported numbers can be trusted.
 
 ### Load test: the Spark job against rising rates
 
@@ -85,8 +86,10 @@ this is the job's limit, not the generator's.
 
 At 5,120 the container's CPU reached 204% of its 200% allowance (both
 CPUs full, `evidence/load_test/container_usage_during_load_test.csv`). The
-job committed full 200-file batches back to back, about 16,000 lines every
-5-6 s. The backlog cleared once the feed slowed. The reconciliation
+job committed full 200-file batches back to back: about 16,000 lines a
+batch, a median 6.5 s apart (3.2-9.2 s), each written to the database in a
+median 1.3 s (at most 3.0 s), from the job's log between 09:42:50 and
+09:46:00 (`evidence/run_logs/20261216T091850Z-stream_events.jsonl`). The backlog cleared once the feed slowed. The reconciliation
 afterwards still found every one of the 1,916,736 lines in exactly one place
 (`evidence/reconciliation/20261216T095035Z-reconciliation.json`).
 
@@ -116,7 +119,8 @@ database transaction. p95 seconds to queryable:
 - **PostgreSQL had no CPU limit.** The bundle sets none for the database.
   Its work is outside the job's 2 CPUs, as it would be on a separate
   database server. At the breaking point the database was not the
-  bottleneck: a 35,074-line batch committed in 1.5 s (ADR-001).
+  bottleneck: each ~16,000-line batch took a median 1.3 s to write, while
+  both of the job's CPUs were full (204%).
 - **The 5 s trigger sets the floor.** At low volume a file waits for the next
   batch (0-5 s) and then about 1 s of work: hence a median near 3.5 s
   whatever the rate. A 1-2 s trigger would lower that, at the cost of more
@@ -128,6 +132,7 @@ database transaction. p95 seconds to queryable:
   * At the end of the 2,560 events-a-second step it held 12,051 files, and the job still held the bar. By the end of the load test it held 23,522.
   * A day at today's rate is about 28,800 files. The job lists the whole folder on every batch, and how listing time grows over weeks was not measured.
   * Moving processed files to an archive folder each night keeps the folder small (runbook, Known gaps).
+- **A frozen job does not survive a long freeze.** Frozen for 16.5 minutes in the regression run (to show the alert's 15-minute reminder), Spark's internal worker stopped itself on resuming, after missing its heartbeats for more than about 10 minutes. The job had to be restarted (runbook, "Is it healthy?"). A 75-second freeze, in the pause test, recovered by itself.
 - **Three-minute load steps.** They show capacity and the breaking point, not
   hours of sustained load. Memory stayed between 0.9 and 1.4 GB across all steps,
   so nothing suggests a slow leak, but a day-long run was not done.
