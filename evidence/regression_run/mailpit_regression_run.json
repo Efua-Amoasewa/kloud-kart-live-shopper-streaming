@@ -1,0 +1,29 @@
+{
+  "source": "Mailpit API, messages received during the regression run",
+  "messages": [
+    {
+      "received": "2026-12-16T12:59:46.125Z",
+      "to": [
+        "data-on-call@kloudkart.example"
+      ],
+      "subject": "[Kloud Kart live] FIRING: shopper numbers more than 30 s behind",
+      "body": "Live shopper numbers: FIRING\r\n\r\nDatabase reachable from the monitor: yes.\r\nOldest file still waiting: events_000042_20261216T125910.csv (35.5 s since it landed; the bar is 30 s).\r\nFiles waiting: 12.\r\nLast batch committed at: 2026-12-16 12:59:11.038357+00:00.\r\nStale since: 2026-12-16 12:59:46.102244+00:00.\r\n\r\nFirst response (runbook.md, 'The freshness alert fired'):\r\n  1. Is the streaming job running?  docker compose exec spark pgrep -f stream_events.py\r\n  2. If not, start it (runbook step 'Start the job'); it resumes where it stopped.\r\n  3. If it is running, open the Spark UI (port 4040) and check the latest batch.\r\nThe numbers already on the scoreboard stay correct; they are only behind.\r\n"
+    },
+    {
+      "received": "2026-12-16T13:14:48.494Z",
+      "to": [
+        "data-on-call@kloudkart.example"
+      ],
+      "subject": "[Kloud Kart live] STILL STALE (reminder): shopper numbers more than 30 s behind",
+      "body": "Live shopper numbers: STILL STALE (reminder)\r\n\r\nDatabase reachable from the monitor: yes.\r\nOldest file still waiting: events_000042_20261216T125910.csv (937.8 s since it landed; the bar is 30 s).\r\nFiles waiting: 312.\r\nLast batch committed at: 2026-12-16 12:59:11.038357+00:00.\r\nStale since: 2026-12-16 12:59:46.102244+00:00.\r\n\r\nFirst response (runbook.md, 'The freshness alert fired'):\r\n  1. Is the streaming job running?  docker compose exec spark pgrep -f stream_events.py\r\n  2. If not, start it (runbook step 'Start the job'); it resumes where it stopped.\r\n  3. If it is running, open the Spark UI (port 4040) and check the latest batch.\r\nThe numbers already on the scoreboard stay correct; they are only behind.\r\n"
+    },
+    {
+      "received": "2026-12-16T13:20:29.554Z",
+      "to": [
+        "data-on-call@kloudkart.example"
+      ],
+      "subject": "[Kloud Kart live] CLEARED: shopper numbers are fresh again",
+      "body": "Live shopper numbers: CLEARED\r\n\r\nDatabase reachable from the monitor: yes.\r\nOldest file still waiting: None (0.0 s since it landed; the bar is 30 s).\r\nFiles waiting: 0.\r\nLast batch committed at: 2026-12-16 13:20:06.974329+00:00.\r\nStale since: 2026-12-16 12:59:46.102244+00:00.\r\n\r\nFirst response (runbook.md, 'The freshness alert fired'):\r\n  1. Is the streaming job running?  docker compose exec spark pgrep -f stream_events.py\r\n  2. If not, start it (runbook step 'Start the job'); it resumes where it stopped.\r\n  3. If it is running, open the Spark UI (port 4040) and check the latest batch.\r\nThe numbers already on the scoreboard stay correct; they are only behind.\r\n"
+    }
+  ]
+}

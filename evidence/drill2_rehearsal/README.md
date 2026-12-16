@@ -12,10 +12,10 @@
 
 | Time | Step (runbook, Drill 2) |
 |---|---|
-| 11:12:00 | Feed starts; job running on the old code (checkpoint v1) |
+| 11:11:58 | Feed starts (`feed_started_at.txt`); job running on the old code (checkpoint v1) |
 | 11:15:50.737 | Last batch committed on the old code: batch 45, 5,891 events stored |
 | 11:15:52.725 | Step 3: clean stop requested (stop file) |
-| 11:15:56.250 | Job stopped (`run_finished: stopped` in its log) |
+| 11:15:56.250 | Job stopped (`run_finished: stopped` in its log; `timeline.txt`'s 11:16:02.779 is when a check confirmed it) |
 | 11:16:08.715 | Step 4: scoreboard by device filled from the stored events in one transaction: 5,891 = stored events = old scoreboard (`*-rebuild_by_device.json`) |
 | 11:16:16.427 | Step 5: job started on the new code and the new checkpoint |
 | 11:16:23 | Freshness alert fires (files waited during the switch) |

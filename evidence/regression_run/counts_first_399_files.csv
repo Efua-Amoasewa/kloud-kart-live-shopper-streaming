@@ -1,0 +1,3 @@
+part,events,duplicates,resends,quarantined,ids_dropped,unknown_devices
+first 399 files (same rows as the official run),30868,328,101,342,0,0
+(1 row)

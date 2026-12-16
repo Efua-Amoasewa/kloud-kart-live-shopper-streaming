@@ -1,0 +1,3 @@
+paused at 2026-12-16T12:59:14Z
+resumed at 2026-12-16T13:15:45Z
+job found dead (Spark executor heartbeat timeout after the 16.5-minute freeze); restarted from the runbook at 2026-12-16T13:19:27Z
