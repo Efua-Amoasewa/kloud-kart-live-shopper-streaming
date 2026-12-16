@@ -19,7 +19,6 @@ import postgres_sink
 import runlog
 import settings
 
-OUTCOMES_DIR = os.path.join(settings.RUN_LOG_DIR, "..", "diagnosis")
 
 QUERIES = {
     "lines_by_outcome": """
@@ -60,14 +59,16 @@ def run(quiet: bool) -> None:
     summary = {"run_id": log.run_id}
     with log.stage("query"):
         connection = postgres_sink.connect()
-        with connection.cursor() as cursor:
-            for name, sql in QUERIES.items():
-                cursor.execute(sql)
-                columns = [column.name for column in cursor.description]
-                summary[name] = [dict(zip(columns, row)) for row in cursor.fetchall()]
-        connection.close()
-    os.makedirs(OUTCOMES_DIR, exist_ok=True)
-    output_path = os.path.join(OUTCOMES_DIR, f"{log.run_id}-pipeline_outcomes.json")
+        try:
+            with connection.cursor() as cursor:
+                for name, sql in QUERIES.items():
+                    cursor.execute(sql)
+                    columns = [column.name for column in cursor.description]
+                    summary[name] = [dict(zip(columns, row)) for row in cursor.fetchall()]
+        finally:
+            connection.close()
+    os.makedirs(settings.DIAGNOSIS_DIR, exist_ok=True)
+    output_path = os.path.join(settings.DIAGNOSIS_DIR, f"{log.run_id}-pipeline_outcomes.json")
     with open(output_path, "w", encoding="utf-8") as handle:
         json.dump(summary, handle, indent=2, default=str)
     log.write("run_finished", status="succeeded", result_file=output_path)

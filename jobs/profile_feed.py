@@ -14,16 +14,15 @@ import argparse
 import collections
 import csv
 import datetime as dt
-import glob
 import json
 import os
 import re
 import statistics
 
+import job_control
 import runlog
 import settings
 
-DIAGNOSIS_DIR = os.path.join(settings.RUN_LOG_DIR, "..", "diagnosis")
 # The timestamp layouts to look for; anything else is listed verbatim.
 TIME_LAYOUTS = [
     ("plain yyyy-mm-dd hh:mm:ss", re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$"),
@@ -47,11 +46,13 @@ LATENESS_BUCKETS = [
     ("over 30 h", 108_000, float("inf")),
 ]
 TOP_VALUES = 15
+# Enough to list every catalogue product (26) plus the odd repeated stray id.
+IDS_LISTED = 45
 SECONDS_PER_DAY = 86_400
 
 
 def landed_files(landing_dir: str) -> list:
-    return sorted(glob.glob(os.path.join(landing_dir, settings.LANDING_FILE_GLOB)))
+    return job_control.landed_file_paths(landing_dir)
 
 
 def sequence_number(file_name: str) -> int:
@@ -96,7 +97,10 @@ def read_feed(landing_dir: str) -> tuple:
         files.append({"file": file_name, "landed_at": modified_at, "has_header": has_header,
                       "header_columns": len(header) if header else None,
                       "data_rows": len(data)})
-        for line_number, fields in enumerate(data, start=2 if has_header else 1):
+        # Line numbers as a text editor shows them: data starts on line 2
+        # after a header, on line 1 without one.
+        first_data_line = 2 if has_header else 1
+        for line_number, fields in enumerate(data, start=first_data_line):
             rows.append({"file": file_name, "line": line_number, "landed_at": modified_at,
                          "fields": fields})
     return files, rows
@@ -255,7 +259,7 @@ def profile_products(rows: list) -> dict:
             "ids_seen_once_count": sum(1 for product in numeric_ids if occurrences[str(product)] == 1),
             "ids_with_more_than_one_category": sum(1 for product, cats in categories_per_product.items()
                                                    if product != "" and len(cats) > 1),
-            "ids_seen_more_than_once": catalogue[:TOP_VALUES * 3]}
+            "ids_seen_more_than_once": catalogue[:IDS_LISTED]}
 
 
 def profile_sessions(rows: list) -> dict:
@@ -329,8 +333,8 @@ def run(quiet: bool) -> None:
             "sessions_customers_places": profile_sessions(rows),
             "volume": profile_volume(files_profile, rows),
         }
-    os.makedirs(DIAGNOSIS_DIR, exist_ok=True)
-    output_path = os.path.join(DIAGNOSIS_DIR, f"{log.run_id}-feed_profile.json")
+    os.makedirs(settings.DIAGNOSIS_DIR, exist_ok=True)
+    output_path = os.path.join(settings.DIAGNOSIS_DIR, f"{log.run_id}-feed_profile.json")
     with open(output_path, "w", encoding="utf-8") as handle:
         json.dump(profile, handle, indent=2, default=str, ensure_ascii=False)
     log.write("run_finished", status="succeeded", files=len(files), data_rows=len(rows),

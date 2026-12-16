@@ -24,39 +24,42 @@ import argparse
 import glob
 import os
 import shutil
-import subprocess
 import sys
 
+import job_control
 import postgres_sink
 import runlog
 import settings
 
+# Every table the job writes. The product catalogue is reference data and stays.
 LIVE_TABLES = [
     "live.shopper_events", "live.duplicate_events", "live.quarantine",
     "live.ingested_files", "live.stream_batches", "live.scoreboard_minute",
+    "live.scoreboard_device_minute",
 ]
-
-
-def streaming_job_running() -> bool:
-    finished = subprocess.run(["pgrep", "-f", "stream_events.py"], capture_output=True, text=True)
-    return finished.returncode == 0
 
 
 def run(keep_landing: bool, quiet: bool) -> None:
     log = runlog.RunLog("reset_test_state", settings.RUN_LOG_DIR, quiet=quiet)
-    if streaming_job_running():
+    with log.stage("check_job_stopped"):
+        job_running = job_control.streaming_job_running()
+    if job_running:
         log.write("run_finished", status="refused", reason="the streaming job is running; stop it first")
         sys.exit(1)
     with log.stage("truncate_tables", tables=LIVE_TABLES):
         connection = postgres_sink.connect()
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT count(*) FROM live.shopper_events;")
-            (events_before,) = cursor.fetchone()
-            cursor.execute(f"TRUNCATE {', '.join(LIVE_TABLES)};")
-        connection.commit()
-        connection.close()
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT count(*) FROM live.shopper_events;")
+                (events_before,) = cursor.fetchone()
+                cursor.execute(f"TRUNCATE {', '.join(LIVE_TABLES)};")
+            connection.commit()
+        finally:
+            connection.close()
     with log.stage("delete_checkpoint", path=settings.STREAM_CHECKPOINT):
-        shutil.rmtree(settings.STREAM_CHECKPOINT, ignore_errors=True)
+        # A missing checkpoint is fine; one that cannot be deleted is an error.
+        if os.path.exists(settings.STREAM_CHECKPOINT):
+            shutil.rmtree(settings.STREAM_CHECKPOINT)
     files_deleted = 0
     if not keep_landing:
         with log.stage("empty_landing_folder", path=settings.LANDING_DIR):

@@ -16,17 +16,15 @@ the middle would be counted twice (once by the rebuild, once by the job).
 """
 
 import argparse
-import glob
 import json
 import os
-import subprocess
 import sys
 
+import job_control
 import postgres_sink
 import runlog
 import settings
 
-REBUILD_DIR = os.path.join(settings.RUN_LOG_DIR, "..", "drill2_rehearsal")
 
 SCOREBOARDS = {
     "by_category": {
@@ -70,11 +68,6 @@ SELECT (SELECT count(*) FROM live.shopper_events) AS stored_events,
 """
 
 
-def streaming_job_running() -> bool:
-    finished = subprocess.run(["pgrep", "-f", "stream_events.py"], capture_output=True, text=True)
-    return finished.returncode == 0
-
-
 def read_totals(cursor) -> dict:
     cursor.execute(TOTALS)
     columns = [column.name for column in cursor.description]
@@ -84,25 +77,31 @@ def read_totals(cursor) -> dict:
 def run(scoreboard: str, quiet: bool) -> None:
     log = runlog.RunLog("rebuild_scoreboard", settings.RUN_LOG_DIR, quiet=quiet,
                         extra={"scoreboard": scoreboard})
-    if streaming_job_running():
+    with log.stage("check_job_stopped"):
+        job_running = job_control.streaming_job_running()
+    if job_running:
         log.write("run_finished", status="refused", reason="the streaming job is running; stop it first")
         sys.exit(1)
     target = SCOREBOARDS[scoreboard]
-    with log.stage("apply_schema"):
-        connection = postgres_sink.connect()
-        postgres_sink.apply_schema(connection, sorted(glob.glob(os.path.join(settings.SQL_DIR, "*.sql"))))
-    with log.stage("rebuild_in_one_transaction", table=target["table"]):
-        with connection.cursor() as cursor:
-            before = read_totals(cursor)
-            cursor.execute(f"TRUNCATE {target['table']};")
-            cursor.execute(target["fill"])
-            after = read_totals(cursor)
-        connection.commit()
-        connection.close()
+    connection = None
+    try:
+        with log.stage("apply_schema"):
+            connection = postgres_sink.connect()
+            postgres_sink.apply_schema(connection, job_control.schema_files())
+        with log.stage("rebuild_in_one_transaction", table=target["table"]):
+            with connection.cursor() as cursor:
+                before = read_totals(cursor)
+                cursor.execute(f"TRUNCATE {target['table']};")
+                cursor.execute(target["fill"])
+                after = read_totals(cursor)
+            connection.commit()
+    finally:
+        if connection is not None:
+            connection.close()
     result = {"run_id": log.run_id, "scoreboard": scoreboard, "table": target["table"],
               "before": before, "after": after}
-    os.makedirs(REBUILD_DIR, exist_ok=True)
-    result_path = os.path.join(REBUILD_DIR, f"{log.run_id}-rebuild_{scoreboard}.json")
+    os.makedirs(settings.DRILL2_DIR, exist_ok=True)
+    result_path = os.path.join(settings.DRILL2_DIR, f"{log.run_id}-rebuild_{scoreboard}.json")
     with open(result_path, "w", encoding="utf-8") as handle:
         json.dump(result, handle, indent=2, default=str)
     log.write("run_finished", status="rebuilt", before=before, after=after, result_file=result_path)

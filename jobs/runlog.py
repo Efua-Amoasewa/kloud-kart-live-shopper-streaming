@@ -91,3 +91,13 @@ class RunLog:
             raise RuntimeError(f"stage '{name}' failed: {error!r}") from error
         self.write("stage_done", stage=name,
                    seconds=round(time.perf_counter() - started, 3), **fields)
+
+    @contextlib.contextmanager
+    def errors_named(self, name: str, **fields):
+        """For work that repeats every few seconds: log nothing on success, but
+        on any error log it and re-raise it with the stage name."""
+        try:
+            yield
+        except Exception as error:
+            self.write("stage_failed", stage=name, error=repr(error), **fields)
+            raise RuntimeError(f"stage '{name}' failed: {error!r}") from error

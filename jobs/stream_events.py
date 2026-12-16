@@ -18,12 +18,13 @@ Restarting it resumes from the checkpoint; see runbook.md.
 
 import argparse
 import datetime as dt
-import glob
 import os
+import time
 
 import psycopg
 from pyspark.sql import SparkSession
 
+import job_control
 import parse_events
 import postgres_sink
 import runlog
@@ -44,8 +45,13 @@ def build_spark() -> SparkSession:
     return spark
 
 
-def schema_files() -> list:
-    return sorted(glob.glob(os.path.join(settings.SQL_DIR, "*.sql")))
+def require_utc_process() -> None:
+    """Spark hands timestamps to Python as naive datetimes in this process's
+    local zone, and the database writer treats them as UTC. Refuse to start
+    rather than store shifted times if the container is not on UTC."""
+    offset_seconds = time.localtime().tm_gmtoff
+    if offset_seconds != 0:
+        raise RuntimeError(f"the job's process must run in UTC; its offset is {offset_seconds} s")
 
 
 class BatchWriter:
@@ -71,9 +77,9 @@ class BatchWriter:
                              parse_events.describe_files(files_df).collect()]
                 classified = parse_events.classify_lines(
                     parse_events.split_into_lines(files_df), self.catalogue).collect()
+                event_rows, quarantine_rows = split_outcomes(classified)
         finally:
             files_df.unpersist()
-        event_rows, quarantine_rows = split_outcomes(classified)
         with self.log.stage("write_postgres", batch_id=batch_id):
             result = self.write_with_one_reconnect(query_id, batch_id, file_rows,
                                                    event_rows, quarantine_rows, started_at)
@@ -90,6 +96,7 @@ class BatchWriter:
                                              event_rows, quarantine_rows, started_at)
         except psycopg.OperationalError as error:
             self.log.write("database_reconnect", batch_id=batch_id, error=repr(error))
+            self.connection.close()
             self.connection = postgres_sink.connect()
             return postgres_sink.write_batch(self.connection, query_id, batch_id, file_rows,
                                              event_rows, quarantine_rows, started_at)
@@ -138,10 +145,15 @@ def run(available_now: bool, quiet: bool) -> None:
                                else settings.TRIGGER_INTERVAL,
                                "max_files_per_trigger": settings.MAX_FILES_PER_TRIGGER,
                                "spark_master": settings.SPARK_MASTER})
+    connection = None
+    spark = None
+    writer = None
     try:
+        with log.stage("check_time_zone"):
+            require_utc_process()
         with log.stage("connect_and_apply_schema"):
             connection = postgres_sink.connect()
-            postgres_sink.apply_schema(connection, schema_files())
+            postgres_sink.apply_schema(connection, job_control.schema_files())
             catalogue = postgres_sink.load_catalogue(connection)
             log.write("catalogue_loaded", products=len(catalogue))
         with log.stage("start_spark"):
@@ -162,7 +174,7 @@ def run(available_now: bool, quiet: bool) -> None:
             else:
                 stream_writer = stream_writer.trigger(processingTime=settings.TRIGGER_INTERVAL)
             query = stream_writer.start()
-            log.write("query_started", query_id=str(query.id), run_id=str(query.runId))
+            log.write("query_started", query_id=str(query.id), spark_run_id=str(query.runId))
         wait_until_stopped(query, log)
         log.write("run_finished", status="stopped")
     except KeyboardInterrupt:
@@ -170,6 +182,13 @@ def run(available_now: bool, quiet: bool) -> None:
     except Exception as error:
         log.write("run_finished", status="failed", error=repr(error))
         raise
+    finally:
+        # The writer may hold a newer connection after a reconnect.
+        open_connection = writer.connection if writer is not None else connection
+        if open_connection is not None:
+            open_connection.close()
+        if spark is not None:
+            spark.stop()
 
 
 def main() -> None:

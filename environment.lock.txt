@@ -1,6 +1,7 @@
 # environment.lock.txt -- the exact versions the evidence in this repository was produced with.
 # Recorded 2026-12-16 from the running containers. Rebuild with: docker compose up -d --build
-# The host needs only Docker; the feed simulator uses Python's standard library only.
+# The host needs only Docker. The feed simulator uses Python's standard library only and, in this
+# repository, runs in its own container from the Spark image (Python 3.10.12), not on the host.
 
 ## Docker
 docker engine 29.9.3

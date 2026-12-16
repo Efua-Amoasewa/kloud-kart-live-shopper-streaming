@@ -1,7 +1,8 @@
 -- 001_live_schema.sql -- every table the live pipeline writes, in schema "live".
 --
 -- Safe to run any number of times: it only creates what is missing and never
--- drops anything. The streaming job applies it at start-up (jobs/apply_schema.py).
+-- drops anything. The streaming job applies it at start-up
+-- (postgres_sink.apply_schema, called from jobs/stream_events.py).
 --
 -- The duplicate-safety rules live here, in the keys, not in the Spark job:
 --   * a shopper event is stored once per event_id (shopper_events primary key);
@@ -24,7 +25,7 @@ CREATE TABLE IF NOT EXISTS live.shopper_events (
     product_issue     text          CHECK (product_issue IN ('missing', 'not_in_catalogue')),
     category          text          NOT NULL,
     event_type        text          NOT NULL CHECK (event_type IN ('view', 'add_to_cart', 'purchase')),
-    quantity          integer       NOT NULL CHECK (quantity BETWEEN 1 AND 50),
+    quantity          integer       NOT NULL CHECK (quantity BETWEEN 1 AND 50),  -- settings.MIN_QUANTITY / MAX_QUANTITY
     unit_price_ghs    numeric(12, 2),
     price_issue       text          CHECK (price_issue IN ('quoted_in_pesewas', 'text_repaired', 'unreadable', 'out_of_range')),
     device            text,

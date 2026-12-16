@@ -27,12 +27,16 @@ import subprocess
 import sys
 import time
 
+import job_control
 import postgres_sink
 import runlog
 import settings
 
 GENERATOR = "/opt/kloudkart/event_generator.py"
-LOAD_TEST_DIR = os.path.join(settings.RUN_LOG_DIR, "..", "load_test")
+# The simulator ends with its achieved rate and file count: keep those lines.
+GENERATOR_SUMMARY_LINES = 3
+# Enough of the simulator's error output to see the failure, without flooding the log.
+STDERR_TAIL_CHARACTERS = 2000
 # Today's measured feed is about 26 events/s (data_findings Summary). The
 # steps double from there: tripled growth is ~80/s and a flash sale on top of
 # tripling is ~160/s, so the ladder passes both and keeps going until it breaks.
@@ -69,17 +73,22 @@ WHERE NOT EXISTS (SELECT 1 FROM live.ingested_files AS files
 def run_generator(cohort: str, rate: int) -> dict:
     command = [sys.executable, GENERATOR, "--cohort", cohort, "--out", settings.LANDING_DIR,
                "--rate", str(rate), "--minutes", str(STEP_MINUTES)]
-    finished = subprocess.run(command, capture_output=True, text=True, check=True)
+    finished = subprocess.run(command, capture_output=True, text=True)
+    if finished.returncode != 0:
+        # Surface the simulator's own error, not just its exit code.
+        raise RuntimeError(f"the simulator failed (exit {finished.returncode}): "
+                           f"{finished.stderr.strip()[-STDERR_TAIL_CHARACTERS:]}")
     match = ACHIEVED_PATTERN.search(finished.stdout)
     achieved = float(match.group(1).replace(",", "")) if match else None
-    return {"achieved_events_per_second": achieved,
-            "generator_summary": finished.stdout.strip().splitlines()[-3:]}
+    summary_lines = finished.stdout.strip().splitlines()[-GENERATOR_SUMMARY_LINES:]
+    return {"achieved_events_per_second": achieved, "generator_summary": summary_lines,
+            "generator_stderr": finished.stderr.strip()}
 
 
 def files_landed_between(started, ended) -> list:
     names = []
     for entry in os.scandir(settings.LANDING_DIR):
-        if not (entry.name.startswith("events_") and entry.name.endswith(".csv")):
+        if not job_control.is_landed_file(entry.name):
             continue
         modified = entry.stat().st_mtime
         if started.timestamp() <= modified <= ended.timestamp():
@@ -147,8 +156,8 @@ def run(cohort: str, rates: list, quiet: bool) -> None:
             log.write("step_finished", **step)
             if not step["freshness_held"] or not step["generator_reached_rate"]:
                 break
-        os.makedirs(LOAD_TEST_DIR, exist_ok=True)
-        result_path = os.path.join(LOAD_TEST_DIR, f"{log.run_id}-load_test.json")
+        os.makedirs(settings.LOAD_TEST_DIR, exist_ok=True)
+        result_path = os.path.join(settings.LOAD_TEST_DIR, f"{log.run_id}-load_test.json")
         with open(result_path, "w", encoding="utf-8") as handle:
             json.dump({"run_id": log.run_id, "environment": runlog.environment(),
                        "steps": steps}, handle, indent=2, default=str)
