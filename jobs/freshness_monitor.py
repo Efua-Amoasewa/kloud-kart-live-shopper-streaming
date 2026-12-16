@@ -71,10 +71,10 @@ def measure_staleness(connection, now: dt.datetime) -> dict:
             "oldest_waiting_seconds": round(oldest_age, 1), "last_commit": last_commit}
 
 
-def send_mail(subject: str, body: str) -> None:
+def send_mail(subject: str, body: str, to: str = settings.ALERT_TO) -> None:
     message = EmailMessage()
     message["From"] = settings.ALERT_FROM
-    message["To"] = settings.ALERT_TO
+    message["To"] = to
     message["Subject"] = subject
     message.set_content(body)
     with smtplib.SMTP(settings.ALERT_SMTP_HOST, settings.ALERT_SMTP_PORT, timeout=10) as smtp:

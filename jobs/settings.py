@@ -126,3 +126,21 @@ ALERT_SMTP_HOST = os.environ.get("ALERT_SMTP_HOST", "mailpit")
 ALERT_SMTP_PORT = int(os.environ.get("ALERT_SMTP_PORT", "1025"))
 ALERT_FROM = "live-pipeline@kloudkart.example"
 ALERT_TO = "data-on-call@kloudkart.example"
+
+# ------------------------------------------------- conversion watch (improvement)
+# Nana's missed signal: shoppers adding to cart without buying. Compare the
+# last 15 minutes with the 2 hours before, per category.
+CONVERSION_RECENT_MINUTES = 15
+CONVERSION_BASELINE_MINUTES = 120
+# Judge only with enough cart adds to mean something: at today's volume a
+# category sees ~470 in 15 minutes, so 100 is reached even on a quiet one.
+CONVERSION_MIN_RECENT_CART_ADDS = 100
+# Flag when purchases per cart add fall to half the baseline or below. Normal
+# minute-to-minute noise at these volumes moves the rate by a few points; the
+# late 3.5% of events (ADR-003) cannot halve it.
+CONVERSION_DROP_SHARE = 0.5
+# The scoreboard moves once a minute, so checking more often adds nothing.
+CONVERSION_CHECK_SECONDS = 60
+# One email per category per flag, then a reminder at most once an hour.
+CONVERSION_REMINDER_SECONDS = 60 * 60
+CONVERSION_ALERT_TO = "promotions-team@kloudkart.example"
