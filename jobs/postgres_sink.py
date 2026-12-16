@@ -101,7 +101,8 @@ inserted AS (
     FROM first_sighting
     WHERE sighting = 1 AND NOT resent_under_quarantined_id
     ON CONFLICT DO NOTHING
-    RETURNING category, event_type, event_time, is_late
+    RETURNING category, coalesce(nullif(device, ''), 'unknown') AS device,
+              event_type, event_time, is_late
 ),
 scored AS (
     INSERT INTO live.scoreboard_minute (category, minute_start, views, cart_adds,
@@ -122,9 +123,31 @@ scored AS (
         late_events = live.scoreboard_minute.late_events + EXCLUDED.late_events,
         updated_at  = EXCLUDED.updated_at
     RETURNING 1
+),
+scored_by_device AS (
+    INSERT INTO live.scoreboard_device_minute (category, device, minute_start, views,
+                                               cart_adds, purchases, late_events, updated_at)
+    SELECT category,
+           device,
+           date_trunc('minute', event_time) AS minute_start,
+           count(*) FILTER (WHERE event_type = 'view'),
+           count(*) FILTER (WHERE event_type = 'add_to_cart'),
+           count(*) FILTER (WHERE event_type = 'purchase'),
+           count(*) FILTER (WHERE is_late),
+           clock_timestamp()
+    FROM inserted
+    GROUP BY category, device, date_trunc('minute', event_time)
+    ON CONFLICT (category, device, minute_start) DO UPDATE SET
+        views       = live.scoreboard_device_minute.views       + EXCLUDED.views,
+        cart_adds   = live.scoreboard_device_minute.cart_adds   + EXCLUDED.cart_adds,
+        purchases   = live.scoreboard_device_minute.purchases   + EXCLUDED.purchases,
+        late_events = live.scoreboard_device_minute.late_events + EXCLUDED.late_events,
+        updated_at  = EXCLUDED.updated_at
+    RETURNING 1
 )
-SELECT (SELECT count(*) FROM inserted) AS events_inserted,
-       (SELECT count(*) FROM scored)   AS scoreboard_rows_touched;
+SELECT (SELECT count(*) FROM inserted)         AS events_inserted,
+       (SELECT count(*) FROM scored)           AS scoreboard_rows_touched,
+       (SELECT count(*) FROM scored_by_device) AS device_scoreboard_rows_touched;
 """
 
 # Every candidate line that did not become a stored event at its own
@@ -233,7 +256,7 @@ def write_batch(connection: psycopg.Connection, query_id: str, batch_id: int,
             cursor.execute(INSERT_QUARANTINE)
             quarantined = cursor.rowcount
             cursor.execute(INSERT_EVENTS_AND_SCORE)
-            events_inserted, _scoreboard_rows = cursor.fetchone()
+            events_inserted, _scoreboard_rows, _device_scoreboard_rows = cursor.fetchone()
             cursor.execute(INSERT_DUPLICATES)
             duplicates = cursor.rowcount
             cursor.execute(INSERT_FILES, keys)

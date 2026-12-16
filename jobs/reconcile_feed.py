@@ -11,8 +11,8 @@ and line by line:
   3. every data line is in exactly one place: shopper_events,
      duplicate_events or quarantine;
   4. no event_id is stored twice;
-  5. the scoreboard equals a fresh count of shopper_events, for every
-     category, minute and event type;
+  5. the scoreboard, and the scoreboard by device, equal a fresh count of
+     shopper_events, for every category (and device), minute and event type;
   6. every duplicate points at a stored event, or at a quarantined line with
      the same id.
 
@@ -79,6 +79,27 @@ WHERE (fresh.views, fresh.cart_adds, fresh.purchases, fresh.late_events)
 
 # A duplicate must point at an event that is stored, or at a quarantined
 # line carrying the same id (a re-send of an id whose original was malformed).
+# The same for the scoreboard by device (jobs/sql/004_scoreboard_by_device.sql).
+DEVICE_SCOREBOARD_DIFFERENCES = """
+WITH fresh AS (
+    SELECT category, coalesce(nullif(device, ''), 'unknown') AS device,
+           date_trunc('minute', event_time) AS minute_start,
+           count(*) FILTER (WHERE event_type = 'view')        AS views,
+           count(*) FILTER (WHERE event_type = 'add_to_cart') AS cart_adds,
+           count(*) FILTER (WHERE event_type = 'purchase')    AS purchases,
+           count(*) FILTER (WHERE is_late)                    AS late_events
+    FROM live.shopper_events
+    GROUP BY category, coalesce(nullif(device, ''), 'unknown'), date_trunc('minute', event_time)
+)
+SELECT count(*)
+FROM fresh
+FULL OUTER JOIN live.scoreboard_device_minute AS board
+  ON board.category = fresh.category AND board.device = fresh.device
+ AND board.minute_start = fresh.minute_start
+WHERE (fresh.views, fresh.cart_adds, fresh.purchases, fresh.late_events)
+      IS DISTINCT FROM (board.views, board.cart_adds, board.purchases, board.late_events);
+"""
+
 DUPLICATES_WITHOUT_KNOWN_EVENT = """
 SELECT count(*)
 FROM live.duplicate_events AS duplicate
@@ -177,6 +198,7 @@ def run(quiet: bool) -> int:
                 per_file = cursor.fetchall()
                 (stored_twice,) = query_one(cursor, EVENT_IDS_STORED_TWICE)
                 (scoreboard_differences,) = query_one(cursor, SCOREBOARD_DIFFERENCES)
+                (device_scoreboard_differences,) = query_one(cursor, DEVICE_SCOREBOARD_DIFFERENCES)
                 (orphan_duplicates,) = query_one(cursor, DUPLICATES_WITHOUT_KNOWN_EVENT)
                 (id_collisions,) = query_one(cursor, ID_COLLISIONS)
                 cursor.execute(TOTALS)
@@ -193,6 +215,7 @@ def run(quiet: bool) -> int:
             "every_line_in_exactly_one_place": files["files_with_unaccounted_lines_count"] == 0,
             "no_event_id_stored_twice": stored_twice == 0,
             "scoreboard_equals_fresh_count": scoreboard_differences == 0,
+            "device_scoreboard_equals_fresh_count": device_scoreboard_differences == 0,
             "every_duplicate_points_at_a_known_event": orphan_duplicates == 0,
         }
         result = {"run_id": log.run_id, "checked_at": now, "checks": checks,

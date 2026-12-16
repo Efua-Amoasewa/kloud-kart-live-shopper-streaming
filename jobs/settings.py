@@ -19,8 +19,10 @@ RUN_LOG_DIR = os.path.join(JOBS_DIR, "..", "evidence", "run_logs")
 
 # The streaming query's checkpoint. The suffix is the scoreboard's version:
 # a change the checkpoint cannot absorb gets a new folder (runbook.md).
+# v2: the scoreboard by device (jobs/sql/004_scoreboard_by_device.sql),
+# shipped in the Drill 2 rehearsal; the v1 folder is kept, not deleted.
 STREAM_NAME = "shopper_events"
-STREAM_CHECKPOINT = os.path.join(CHECKPOINT_DIR, f"{STREAM_NAME}_v1")
+STREAM_CHECKPOINT = os.path.join(CHECKPOINT_DIR, f"{STREAM_NAME}_v2")
 # Creating this file asks the running job to stop cleanly (runbook.md).
 STOP_FILE = os.path.join(CHECKPOINT_DIR, f"STOP_{STREAM_NAME}")
 # How often the job looks for the stop file while the query runs.
