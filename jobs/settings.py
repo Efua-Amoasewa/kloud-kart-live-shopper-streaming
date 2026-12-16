@@ -108,4 +108,19 @@ PG_ENV_KEYS = ["PGHOST", "PGPORT", "PGDATABASE", "PGUSER", "PGPASSWORD"]
 SCHEMA = "live"
 
 # ------------------------------------------------------------- freshness alert
+# The brief's bar: a landed file's rows must be queryable within 30 s.
 FRESHNESS_LIMIT_SECONDS = 30
+# Check every 10 s: an alert then goes out at most ~40 s after a file landed
+# (30 s bar + one check), and listing the folder that often costs nothing.
+FRESHNESS_CHECK_SECONDS = 10
+# Clear only after 3 healthy checks in a row (30 s), so a backlog that
+# hovers around the bar does not send fire/clear/fire mails.
+HEALTHY_CHECKS_TO_CLEAR = 3
+# While still stale, remind once every 15 minutes, not on every check: a
+# two-hour flash-sale problem sends 1 alert, 7 reminders and 1 all-clear.
+REMINDER_EVERY_SECONDS = 15 * 60
+# The mail catcher (docker-compose.yml, profile "alerts"), inside the network.
+ALERT_SMTP_HOST = os.environ.get("ALERT_SMTP_HOST", "mailpit")
+ALERT_SMTP_PORT = int(os.environ.get("ALERT_SMTP_PORT", "1025"))
+ALERT_FROM = "live-pipeline@kloudkart.example"
+ALERT_TO = "data-on-call@kloudkart.example"
