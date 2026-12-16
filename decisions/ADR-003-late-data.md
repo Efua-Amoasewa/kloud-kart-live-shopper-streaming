@@ -26,17 +26,7 @@ Two uses pull in different directions:
 
 ## Decision
 
-1. Every event counts in the **minute it happened** (event time, UTC, which is Ghana's time all year), however late it arrives. A late event adds to its own past minute on the scoreboard.
-2. Events are accepted up to **48 hours** late. Later than that, or more than 5 minutes **ahead** of landing (a broken clock), the line is quarantined with its reason and kept, not dropped.
-3. An event landing **more than 2 minutes** after it happened is marked late. The scoreboard counts late events per minute (`late_events`), so a reader can see a minute was revised.
-4. **Settling times**, stated with every figure:
-   - a minute on the scoreboard is about 96.5% complete when it first appears;
-   - it is 99.6% complete after 30 minutes;
-   - a day's figure is final 48 hours after the day ends.
-
-   Finance compares days that are at least 48 hours old.
-
-There is no Spark watermark, because nothing is held in Spark's memory to be released. Every count lives in the database (ADR-002).
+I count every event in the minute it happened (UTC, Ghana's time all year), however late it arrives. I accept it up to **48 hours** late, quarantine anything later or more than 5 minutes ahead of landing, mark it late after 2 minutes, and state with every figure how settled it is.
 
 ## Alternatives considered
 
@@ -69,6 +59,12 @@ There is no Spark watermark, because nothing is held in Spark's memory to be rel
 ## Consequences
 
 - **What this buys:**
+  * Settling times stated with every figure:
+    - a minute on the scoreboard is about 96.5% complete when it first appears;
+    - it is 99.6% complete after 30 minutes;
+    - a day's figure is final 48 hours after the day ends, and Finance compares days at least that old.
+  * A late event adds to its own past minute, and the scoreboard counts late events per minute (`late_events`), so a reader can see a minute was revised.
+  * No Spark watermark is needed: nothing is held in Spark's memory to be released. Every count lives in the database (ADR-002).
   * Daily purchases can match Finance exactly once a day is 48 hours old.
   * The scoreboard shows the right minute for every event.
   * Nothing is thrown away: the too-late and too-early lines are in `live.quarantine` with their reasons.

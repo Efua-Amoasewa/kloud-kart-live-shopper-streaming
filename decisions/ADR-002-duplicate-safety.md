@@ -22,20 +22,13 @@ Nana wants a plain yes or no, covering raw events **and** the scoreboard's count
 
 ## Decision
 
-An event is identified by its `event_id`, and the **database** enforces it:
+I let the database, not Spark, decide what has been counted. The three rules:
 
-- `live.shopper_events` has `event_id` as its primary key.
-- Every line of every file is recorded exactly once, by `(file, line)`, in
-  one of `shopper_events`, `duplicate_events` or `quarantine`.
-- The scoreboard is increased, in the same transaction, only by the rows the
-  insert reports it actually stored.
+- `event_id` is the primary key of `live.shopper_events`;
+- every line of every file is recorded once by `(file, line)`, in one of the events, duplicates or quarantine tables;
+- the scoreboard grows only by the rows that insert actually stored, in the same transaction.
 
-Spark's checkpoint decides only which files to read next. It never decides
-what has been counted.
-
-**Answer for Nana: yes, it is duplicate-safe.** A re-sent event finds its
-`event_id` already stored and is logged instead of counted. The scoreboard
-can only count what was stored. Neither depends on Spark remembering anything.
+**Answer for Nana: yes, it is duplicate-safe.** A re-sent event finds its id already stored and is logged instead of counted, and nothing depends on Spark remembering anything.
 
 ## Alternatives considered
 
@@ -69,7 +62,9 @@ can only count what was stored. Neither depends on Spark remembering anything.
 
 - **What this buys:**
   * Re-uploads, repeats and re-runs are harmless, and a lost or replaced checkpoint is safe for correctness (it only costs time).
-  * The rehearsed re-upload sent 199 files (15,899 lines) a second time. Every stored total and every scoreboard figure was unchanged (`evidence/replay/scoreboard_before_replay.csv` and `scoreboard_after_replay.csv`).
+  * The official re-upload rehearsal sent 200 files (15,981 lines) a second time. Every stored total and every scoreboard figure was unchanged (`evidence/official_run/scoreboard_before_replay.csv` and `scoreboard_after_replay.csv`).
+  * A first rehearsal that morning (199 files, 15,899 lines; `evidence/replay/`) gave the same result.
+  * Spark's checkpoint decides only which files to read next, never what has been counted.
   * Every repeat is still inspectable in `live.duplicate_events`, with the reason it was not counted.
   * The rule was tested by tracing every repeated line of the official run through it, and that trace found one gap.
     A re-send whose old id had first appeared on a **quarantined** line found no stored event to collide with, and was counted: one view in 31,538 lines.
@@ -79,7 +74,8 @@ can only count what was stored. Neither depends on Spark remembering anything.
   * It is an index PostgreSQL maintains on every insert. The measured cost is in ADR-001: 0.02 s for a normal batch.
 - **What it costs the client if I am wrong:**
   * If the storefront ever reused an id for a **different** event, that event would not be counted. The pipeline does not drop it silently: it is recorded as `different_content` and the reconciliation reports the count.
-  * In a single feed that count was 0. It was non-zero when the simulator was re-run into the same database (F-11), which a reset prevents. It was also non-zero for 33 of 3,677,073 load-test lines: re-sends whose original row had been cut short, so they had no complete twin to match (F-03).
+  * In a single feed that count was 0. It was non-zero when the simulator was re-run into the same database (3,151 lines, F-11), which a reset prevents.
+  * In the load tests it reported 17 lines (Spark) and 33 (the poller). All 33 sit in files that also hold a truncated row, which fits a re-send whose original was cut short: an inference, not proven line by line. The Spark run's 17 were not inspected before that test data was reset.
 - **What would make me revisit this:**
   * `id_collisions_not_counted` above 0 on the real feed.
   * The index growing large enough to slow inserts (at tripled volume, about 6.7 million rows a day). That would call for monthly partitions of `shopper_events`.

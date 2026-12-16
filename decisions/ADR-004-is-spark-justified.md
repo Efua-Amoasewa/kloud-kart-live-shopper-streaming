@@ -44,18 +44,9 @@ belong to the pipelines, not the generator.
 
 ## Decision
 
-**Spark is not justified by Kloud Kart's volume, today or at tripling.**
-The right-sized design for this feed is the simple poller:
+**Spark is not justified by Kloud Kart's volume, today or at tripling.** The right size is the simple poller: one small Python process that polls every 5 s (not every minute) and commits through the same transaction. It met every target with lower latency, about a fiftieth of the memory and twice Spark's ceiling on the same 2 CPUs.
 
-- one small Python process;
-- polling every 5 s, **not every minute**;
-- committing each batch in one transaction keyed on event_id.
-
-It meets every target with lower latency, a fiftieth of the memory, and
-twice Spark's ceiling on the same 2 CPUs. The Spark job is the delivered
-pipeline the brief asks for, and it meets every target too. But the
-measurements say the job does not need it until the sustained feed passes
-about 5,000 events a second: the highest rate the poller held (it broke by 10,240).
+I keep the Spark job, the pipeline the brief asks for, as the tested step up for a sustained feed past about 5,000 events a second. That is the highest rate the poller held (5,120); it broke by 10,240.
 
 ## Alternatives considered
 
@@ -92,7 +83,7 @@ about 5,000 events a second: the highest rate the poller held (it broke by 10,24
 
 - **What this buys** (with the poller in production):
   * Freshness well inside 30 s: at today's rate 2.4 s median and 5.0 s worst.
-  * About 25 MB of memory instead of about 1.3 GB, and a single Python file to understand.
+  * Under 50 MB of memory instead of up to 1.4 GB, and a single Python file to understand.
   * Headroom of about 200 times today's feed and about 30 times the tripled flash-sale peak (5,120 events a second held).
 - **What this costs:**
   * The poller uses one CPU. Past its ceiling (between 5,120 and 10,240 events a second here), it would have to be split by file name across processes. That is the point where Spark's parallelism is worth having.
@@ -101,7 +92,7 @@ about 5,000 events a second: the highest rate the poller held (it broke by 10,24
   * If the volume grew suddenly past the poller's ceiling, the numbers would fall behind and the freshness alert would fire. Nothing would be counted twice or lost (the database keys hold); it would only be late.
   * Moving to the Spark job is then a swap of the process that feeds the same tables. It exists and is tested.
 - **What would make me revisit this** (the volume at which the answer flips):
-  * **A sustained feed above about 5,000 events a second.** The poller's single CPU peaked at 67.5% at 5,120 and was full (99.9%) at 10,240, where it broke. That is about 190 times today's 26 and 30 times tripled-with-a-flash-sale. On this 2-CPU machine Spark is not the answer even then, since it broke earlier. On a machine with more cores Spark would scale and the poller would not.
+  * **A sustained feed above about 5,000 events a second.** The poller's single CPU peaked at 67.5% at 5,120 and was full (99.9%) at 10,240, where it broke. That is about 200 times today's 26 and 30 times tripled-with-a-flash-sale. On this 2-CPU machine Spark is not the answer even then, since it broke earlier. On a machine with more cores Spark would scale and the poller would not.
   * That scaling is a projection from the measured per-CPU rates: Spark about 1,900 events a second per CPU, the poller about 10,000 on its one CPU. Spark on 8 CPUs would reach about 15,000. **This was not measured.**
   * Work that needs Spark's engine: joins against large reference data, sessions spanning hours, or many feeds at once.
   * Several consumers needing the same feed, which is when a queue earns its keep.

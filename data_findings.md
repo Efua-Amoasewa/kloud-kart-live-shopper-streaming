@@ -25,15 +25,21 @@ lines, and every count below is reproducible.
 
 Sources:
 
-- Raw profile: `evidence/diagnosis/20261216T110812Z-feed_profile.json`
-- Pipeline outcomes: `evidence/diagnosis/20261216T110815Z-pipeline_outcomes.json`
-- Reconciliation: `evidence/reconciliation/20261216T110811Z-reconciliation.json`
+- Raw profile of the live official run: `evidence/diagnosis/20261216T105005Z-feed_profile.json`
+- Pipeline outcomes after the fix in F-03: `evidence/diagnosis/20261216T110815Z-pipeline_outcomes.json`
+- Reconciliation after the fix: `evidence/reconciliation/20261216T110811Z-reconciliation.json`
 - After the re-upload: `20261216T105437Z-reconciliation.json`
 
 The live official run (10:29-10:49 UTC) is the one measured for freshness
-and the Drill 1 rehearsal. Its 399 files were then generated again,
-identically, and re-processed after the fix in F-03. That re-processed run
-supplies the counts below. The two differ by one line, explained in F-03.
+and the Drill 1 rehearsal. Its profile supplies every raw-file figure,
+including lateness and the feed's rate. Its 399 files were then generated
+again with the same rows and re-processed after the fix in F-03. That
+re-processed run supplies the pipeline counts below; the two differ by one
+line, explained in F-03.
+
+The re-processed files were generated without pauses. Their own profile
+(`20261216T110812Z`) therefore shows meaningless timing (rows a second,
+lateness) and is not quoted.
 
 ## Reconciliation
 
@@ -68,7 +74,7 @@ Official normal run, 399 files. The simulator itself reported "399 file(s),
   * Every line of the 200 re-sent files carried an event_id already stored, with content identical to the stored event: 15,809 of the 15,981 lines.
   * The other 172 were the same malformed lines as the originals, quarantined again.
   * A file-name check would see 200 new files.
-- **Scale:** Half the run's files in one burst (200 of 400), in the rehearsal.
+- **Scale:** Half of the 400 files then in the folder (the run's 399 and the 600-row test file), in one burst: 200 files.
 - **Effect on the client's number:** Uncaught, every purchase, cart add and view of the afternoon is counted twice: double revenue for the afternoon, and a Finance mismatch of the same size. This is the double-counting Nana fears most.
 - **What I did about it:** An event is identified by its event_id, enforced by the database's primary key. The scoreboard grows only by rows actually stored, in the same transaction (ADR-002). In the rehearsal every total stayed identical.
 - **Residual risk:** None for repeats of the same event. If the storefront ever re-sent an event under a **new** id, nothing could tell it from a new event; the feed has never done so.
@@ -109,8 +115,10 @@ Official normal run, 399 files. The simulator itself reported "399 file(s),
     - The re-processed run reconciles with 101 re-sends.
 - **Residual risk:**
   * If the storefront ever gave two real events one id, the second would be missing from the counts. The reconciliation would report it.
-  * The only non-zero counts came from re-running the simulator into one database (F-11).
-  * In the load test, 33 of 3,677,073 lines were reported this way. All 33 sit in files that also hold a truncated row, which fits a re-send whose original was cut short (an inference, not proven line by line).
+  * Outside a single feed:
+    - 3,151 lines when a second cohort_1 run was sent into the same database (F-11);
+    - in the load tests, 17 lines (Spark) and 33 (the poller).
+  * All of the poller's 33 sit in files that also hold a truncated row, which fits a re-send whose original was cut short: an inference, not proven line by line. The Spark run's 17 were not inspected before that test data was reset.
 
 ### F-04: Event types spelt eleven ways, "checkout" included — Severity: High
 
@@ -147,11 +155,11 @@ Official normal run, 399 files. The simulator itself reported "399 file(s),
 
 ### F-06: Categories written wrongly, often naming another category — Severity: Medium
 
-- **What it is:** 156 rows give the category as `fashion`, `Groceries ` (trailing space), `phones & accessories`, `Phones and accessories` or `PHONES AND ACCESSORIES`.
+- **What it is:** 157 rows give the category as `fashion`, `Groceries ` (trailing space), `phones & accessories`, `Phones and accessories` or `PHONES AND ACCESSORIES`.
 - **How I detected it:** Distinct values of `category`, then each row's category against its product's (`evidence/diagnosis/category_spelling_vs_product.txt`):
   * normally spelt categories agree with their product 31,083 times out of 31,083;
-  * **111 of the 156 oddly written ones (71.2%) name a different category**, such as a phone charger labelled "fashion".
-- **Scale:** 156 rows; 107 stored events took their category from the catalogue and 44 only needed the spelling fixed.
+  * **of the 156 oddly written ones with a catalogue product and all 12 fields, 111 (71.2%) name a different category**, such as a phone charger labelled "fashion".
+- **Scale:** 157 rows; 107 stored events took their category from the catalogue and 44 only needed the spelling fixed.
 - **Effect on the client's number:** Spelling fixes alone would move 107 events to the wrong category's scoreboard. During a phones promotion that is the wrong number on the wrong row.
 - **What I did about it:** A product catalogue (product → category, `jobs/sql/003_product_catalogue.sql`) derived from the normally spelt rows. For a known product the catalogue decides the category; for an unknown product the corrected spelling does.
 - **Residual risk:** The catalogue is derived from the feed. Kloud Kart's real product list should replace it. An unknown product with a corrupted category keeps the wrong category (none seen).
