@@ -31,7 +31,12 @@ Two facts make recovery simple, and every step below relies on them:
 docker compose up -d
 docker compose --profile alerts up -d
 docker compose run -d --no-deps --name kk_monitor spark python3 /opt/kloudkart/jobs/freshness_monitor.py --quiet
+docker compose run -d --no-deps --name kk_conversion spark python3 /opt/kloudkart/jobs/conversion_watch.py --quiet
 ```
+
+If the two watchers already exist from an earlier start (after a restart of
+the laptop, for example), start them again with
+`docker start kk_monitor kk_conversion` instead.
 
 Then start the job (next section). The job creates any missing tables itself.
 

@@ -25,6 +25,7 @@ docker compose up -d --build
 docker compose --profile alerts up -d
 docker compose exec -d spark bash -c "spark-submit /opt/kloudkart/jobs/stream_events.py --quiet >> /opt/kloudkart/evidence/run_logs/stream_events_console.log 2>&1"
 docker compose run -d --no-deps --name kk_monitor spark python3 /opt/kloudkart/jobs/freshness_monitor.py --quiet
+docker compose run -d --no-deps --name kk_conversion spark python3 /opt/kloudkart/jobs/conversion_watch.py --quiet
 docker compose run --rm --no-deps --name kk_feed spark python3 /opt/kloudkart/event_generator.py --cohort cohort_1 --out /opt/kloudkart/landing --minutes 20
 ```
 
