@@ -143,5 +143,3 @@ Every figure in this repository was measured on one laptop:
 - PostgreSQL 16.16.
 
 Each run log in `evidence/run_logs/` records the CPU model, the container's CPU and memory limits, and the Python version it ran with.
-
-The work was done on 2026-12-16, two days before the 2026-12-18 deadline.
