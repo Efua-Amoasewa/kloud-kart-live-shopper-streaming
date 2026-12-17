@@ -6,3 +6,5 @@
 {"at": "2026-12-16T13:24:31.545+00:00", "run_id": "20261216T132423Z", "job": "stream_events", "entry": "stage_done", "stage": "start_spark", "seconds": 7.637}
 {"at": "2026-12-16T13:24:34.522+00:00", "run_id": "20261216T132423Z", "job": "stream_events", "entry": "query_started", "query_id": "116e5bd0-2359-4e16-8a90-57495f46ca66", "spark_run_id": "3805cf09-3487-4c62-bd76-39d5c9704d12"}
 {"at": "2026-12-16T13:24:34.528+00:00", "run_id": "20261216T132423Z", "job": "stream_events", "entry": "stage_done", "stage": "start_query", "seconds": 2.958}
+{"at": "2026-12-16T14:52:05.746+00:00", "run_id": "20261216T132423Z", "job": "stream_events", "entry": "stop_requested", "stop_file": "/opt/kloudkart/checkpoints/STOP_shopper_events"}
+{"at": "2026-12-16T14:52:05.941+00:00", "run_id": "20261216T132423Z", "job": "stream_events", "entry": "run_finished", "status": "stopped"}

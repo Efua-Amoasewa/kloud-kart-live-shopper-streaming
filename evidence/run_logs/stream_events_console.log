@@ -10484,3 +10484,5 @@ Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
 26/12/16 13:24:26 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 8e731bf32577, 37913, None)
 26/12/16 13:24:26 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 8e731bf32577, 37913, None)
 26/12/16 13:24:34 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/16 14:52:05 WARN DAGScheduler: Failed to cancel job group 3805cf09-3487-4c62-bd76-39d5c9704d12. Cannot find active jobs for it.
+26/12/16 14:52:05 WARN DAGScheduler: Failed to cancel job group 3805cf09-3487-4c62-bd76-39d5c9704d12. Cannot find active jobs for it.
